@@ -34,7 +34,7 @@
 
 **软件商店（TV-Store）** 是一款只面向 Android TV / 电视盒子的侧载工具，把电视上难做的两件事放到同一个界面里：**把自己的应用备份到自己的服务器**，以及 **把装在电视上的应用跟着 GitHub 更新**。
 
-纯 Java + 原生控件，零 AndroidX、零 Compose、零 `.so`，整个 APK 不到 1 MB，单包通用所有 ABI。装到 2018 年的老盒子上也不会闪退——因为 `minSdk` 定在 23，`targetSdk` 停在 28，保留旧存储模型，能直接写公共下载目录。
+纯 Java + 原生控件，零 AndroidX、零 Compose、零 `.so`，APK 不到 450 KB，单包通用所有 ABI。装到 2018 年的老盒子上也不会闪退——因为 `minSdk` 定在 23，`targetSdk` 停在 28，保留旧存储模型，能直接写公共下载目录。
 
 顶栏五个入口，就是全部功能：
 
@@ -176,7 +176,7 @@ gradle assembleRelease
 
 - `versionCode` 的**唯一权威来源是 `app/build.gradle`**，CI 不会自作主张改它。
 - tag 派生时使用公式：`major*1000000 + minor*1000 + patch`，每段上限 999，越界或非纯数字直接失败。
-- `versionName` 与 `versionCode` **不强制一一对应**：当前是 `1.1.1` / `1002075`，因为 `versionCode` 要一路高于早先 1.2.x 线积累的号段。发版前把 `build.gradle` 的号 +1 就行，CI 不会改它。
+- `versionName` 与 `versionCode` **不强制一一对应**：当前是 `0.1.0` / `1`（重建后的起始版本，包名 `com.csc.tvstore`）。发版前把 `build.gradle` 的号 +1 就行，CI 不会改它。
 - 发版流程：**改 `versionCode`（+1）与 `versionName` → 提交 → 推 tag**。CI 会把展示名设为 tag 名，`versionCode` 沿用 `build.gradle`，两边打出的包 code 完全一致，可以互相覆盖。
 - 不要把 `versionCode` 改小：装过高号的设备会拒装（`INSTALL_FAILED_VERSION_DOWNGRADE`）。
 
@@ -185,9 +185,9 @@ gradle assembleRelease
 | 工作流 | 触发 | 作用 |
 | :--- | :--- | :--- |
 | `build.yml` → `build` | 推 `v*` tag、push main、PR、手动 | 编译 `assembleRelease`，APK 作为 artifact |
-| `build.yml` → `release` | 同上（PR 除外） | tag 触发时发布该 tag；push main 时若 `build.gradle` 的版本号还没有对应 Release，**自动建 tag + Release 并上传 APK**；已存在则自动跳过 |
+| `build.yml` → `release` | 仅推 `v*` tag | 下载构建产物，发布同名 Release 并上传 APK；Release 已存在则只补传附件（幂等） |
 
-所以日常发版只需要：改版本号 → push。CI 跑完就有一个带安装包的 Release。
+所以日常发版：改版本号 → 提交 → **推 tag**（如 `v0.1.1`）。CI 跑完就有一个带安装包的 Release；只 push main 不会发 Release，只出 artifact。
 
 默认 WebDAV 配置可由 Secrets 注入：`DAV_URL`、`DAV_USER`、`DAV_PASSWORD`、`DAV_ROOT`、`DAV_INSECURE`，首次启动一次性写入，不覆盖用户已填内容。
 
