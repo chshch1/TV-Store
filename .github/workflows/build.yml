@@ -1,0 +1,196 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]          # 推送 v1.2.0 这类 tag 时，额外自动发布 Release
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v7
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # GitHub 的 ubuntu-latest 镜像本身已预装 Android SDK（含 platforms/android-35、
+      # build-tools/34.0.0）。这里不再调用 setup-android / sdkmanager，少一个失败点；
+      # 只有当平台目录确实缺失时才回退安装。
+      - name: 定位工程目录
+        id: proj
+        run: |
+          GRADLEW=$(find . -maxdepth 3 -name gradlew -type f -not -path './.git/*' | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "::error::仓库里找不到 gradlew"
+            ls -la
+            exit 1
+          fi
+          DIR=$(dirname "$GRADLEW")
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "工程目录：$DIR"
+
+      - name: 准备 local.properties 与 SDK
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then SDK=/usr/local/lib/android/sdk; fi
+          echo "使用 SDK：$SDK"
+          echo "sdk.dir=$SDK" > local.properties
+
+          echo "---- platforms ----"; ls "$SDK/platforms" 2>/dev/null || true
+          echo "---- build-tools ----"; ls "$SDK/build-tools" 2>/dev/null || true
+          java -version
+
+          if [ ! -d "$SDK/platforms/android-35" ]; then
+            echo "缺少 platforms/android-35，尝试安装"
+            SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+            [ -x "$SM" ] || SM=$(command -v sdkmanager || true)
+            if [ -n "$SM" ]; then
+              yes | "$SM" --licenses > /dev/null 2>&1 || true
+              "$SM" --sdk_root="$SDK" --install "platforms;android-35" "build-tools;34.0.0"
+            else
+              echo "::error::找不到 sdkmanager，无法安装 platforms/android-35"
+              exit 1
+            fi
+          else
+            echo "platforms/android-35 已存在，跳过安装"
+          fi
+
+      - name: 校验 Gradle wrapper
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ls -la gradle/wrapper
+          ./gradlew --version
+
+      - name: 按 tag 同步版本号（仅 tag 触发时执行）
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          NEW_NAME="${GITHUB_REF_NAME#v}"
+          # versionCode 直接由 tag 名派生：v1.2.71 → 1*10000 + 2*100 + 71 = 10271。
+          # 旧写法"读 build.gradle 的当前值 +1"是错的：sed 只改 runner 里的临时文件，
+          # 从不 commit 回仓库，所以 build.gradle 永远停在同一个数，每次 tag 都打出同一个 code。
+          # 派生值天然随 tag 递增；再跟"当前值+1"取大，避免 tag 名字比仓库版本还旧时反倒降级。
+          CUR=$(grep -oE 'versionCode [0-9]+' app/build.gradle | head -n 1 | grep -oE '[0-9]+')
+          if [ -z "$CUR" ]; then echo "::error::读不到当前 versionCode"; exit 1; fi
+          # 公式：major*1000000 + minor*1000 + patch（每段上限 999，越界直接失败，不再静默撞码）
+          MAJOR=${NEW_NAME%%.*}
+          REST=${NEW_NAME#*.}
+          MINOR=${REST%%.*}
+          PATCH=${REST#*.}
+          [ "$REST" = "$NEW_NAME" ] && MINOR=0 && PATCH=0
+          [ "$PATCH" = "$REST" ] && PATCH=0
+          for seg in "$MAJOR" "$MINOR" "$PATCH"; do
+            case "$seg" in
+              ''|*[!0-9]*) echo "::error::tag 名必须是 x.y.z 纯数字：$NEW_NAME"; exit 1;;
+            esac
+            if [ "$seg" -gt 999 ]; then
+              echo "::error::版本段越界（每段需 0-999）：$NEW_NAME"; exit 1
+            fi
+          done
+          DERIVED=$(( MAJOR * 1000000 + MINOR * 1000 + PATCH ))
+          # versionCode 的权威来源是 app/build.gradle —— 这样本地 gradle assembleRelease
+          # 和 CI 打出来的包一定是同一个 code，可以互相覆盖。
+          # tag 派生值只在它更大时采用（防止忘了改 build.gradle 导致连续两版同 code）。
+          # 允许 DERIVED < CUR 是有意的：versionName 可以走 1.1.0 这类更低的展示号，
+          # 而内部 versionCode 继续在更高的号段上增长。
+          if [ "$DERIVED" -gt "$CUR" ]; then
+            NEW_CODE=$DERIVED
+            echo "::warning::tag 派生 $DERIVED 大于 build.gradle 的 $CUR，本次采用 $DERIVED；记得把 build.gradle 同步成同一个号"
+          else
+            NEW_CODE=$CUR
+            echo "versionCode 采用 app/build.gradle 的 $CUR（tag 派生值 $DERIVED 未超过它）"
+          fi
+          echo "tag → versionName=$NEW_NAME, versionCode=$CUR → $NEW_CODE（tag 派生 $DERIVED）"
+          sed -i "s/versionCode [0-9][0-9]*/versionCode ${NEW_CODE}/" app/build.gradle
+          sed -i "s/versionName '[^']*'/versionName '${NEW_NAME}'/" app/build.gradle
+          grep -nE "versionCode|versionName" app/build.gradle
+
+      - name: 检查默认 WebDAV 配置是否已注入
+        working-directory: ${{ steps.proj.outputs.dir }}
+        env:
+          DAV_URL: ${{ secrets.DAV_URL }}
+          DAV_USER: ${{ secrets.DAV_USER }}
+          DAV_PASSWORD: ${{ secrets.DAV_PASSWORD }}
+          DAV_ROOT: ${{ secrets.DAV_ROOT }}
+          # GitHub 不允许重命名 Secret，两种常见拼法都取，任一有值即可
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD || secrets.RELEASESTOREPASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD || secrets.RELEASEKEYPASSWORD }}
+        run: |
+          echo "DAV_URL 已配置：$([ -n "$DAV_URL" ] && echo 是 || echo 否)"
+          echo "DAV_USER 已配置：$([ -n "$DAV_USER" ] && echo 是 || echo 否)"
+          echo "DAV_PASSWORD 已配置：$([ -n "$DAV_PASSWORD" ] && echo 是 || echo 否)"
+          echo "DAV_ROOT 已配置：$([ -n "$DAV_ROOT" ] && echo 是 || echo 否)"
+          echo "签名口令已配置：$([ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_PASSWORD" ] && echo 是 || echo 否（将使用 debug 签名）)"
+          echo "（只打印有没有，不打印具体值；否 = 回退到 gradle.properties）"
+
+      - name: 编译 Release APK
+        working-directory: ${{ steps.proj.outputs.dir }}
+        env:
+          # 没配这些 Secrets 时为空串，build.gradle 会回退到 gradle.properties 里的值
+          DAV_URL: ${{ secrets.DAV_URL }}
+          DAV_USER: ${{ secrets.DAV_USER }}
+          DAV_PASSWORD: ${{ secrets.DAV_PASSWORD }}
+          DAV_ROOT: ${{ secrets.DAV_ROOT }}
+          # 签名口令已从仓库移出，CI 必须用 Secrets 注入，否则包会退回 debug 签名
+          # GitHub 不允许重命名 Secret，两种常见拼法都取，任一有值即可
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD || secrets.RELEASESTOREPASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD || secrets.RELEASEKEYPASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: 上传 APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: TVStore-apk
+          path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: 失败时给出提示
+        if: failure()
+        run: echo "::notice::构建失败。请展开标红的步骤，把它最后 20 行日志发我定位原因。"
+
+  # 仅当推送 v* tag 时执行：把刚编译出的 APK 作为一个 GitHub Release 发布出去
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 下载构建产物
+        uses: actions/download-artifact@v8
+        with:
+          name: TVStore-apk
+          path: dist
+
+      - name: 列出待发布文件
+        run: ls -la dist
+
+      - name: 创建 Release 或补传 APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # release 作业没有检出源码、没有 .git 目录，必须显式告诉 gh 目标仓库
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh --version
+          TAG="$GITHUB_REF_NAME"
+          # 幂等：网页上先手动建了 Release，这里只补附件；没建过就新建一个
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG 已存在，补传 APK"
+            gh release upload "$TAG" dist/*.apk --clobber
+          else
+            echo "Release $TAG 不存在，创建并上传 APK"
+            gh release create "$TAG" dist/*.apk \
+              --title "软件更新 $TAG" \
+              --generate-notes
+          fi
+          echo "完成：https://github.com/$GH_REPO/releases/tag/$TAG"
