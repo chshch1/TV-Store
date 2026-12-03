@@ -1,0 +1,148 @@
+plugins {
+    id 'com.android.application'
+}
+
+// ---------------------------------------------------------------------------
+// 默认 WebDAV 配置：优先取环境变量（CI 可用 GitHub Secrets 注入），
+// 其次取 gradle.properties 里的同名项，最后为空。
+// 这样装完 APK 打开就已经是填好的服务器，不用在电视遥控器上一个字一个字敲。
+// ---------------------------------------------------------------------------
+def davValue = { String propKey, String envKey, String fallback ->
+    String v = System.getenv(envKey)
+    if (v == null || v.isEmpty()) {
+        Object p = project.findProperty(propKey)
+        v = p == null ? null : p.toString()
+    }
+    return (v == null || v.isEmpty()) ? fallback : v
+}
+def davUrl = davValue('defaultDavUrl', 'DAV_URL', '')
+def davUser = davValue('defaultDavUser', 'DAV_USER', '')
+def davPassword = davValue('defaultDavPassword', 'DAV_PASSWORD', '')
+def davRoot = davValue('defaultDavRoot', 'DAV_ROOT', '')
+def davInsecure = davValue('defaultDavInsecure', 'DAV_INSECURE', '')
+def javaEscape = { String s -> s.replace('\\', '\\\\').replace('"', '\\"') }
+
+android {
+    namespace 'com.csc.tvstore'
+    // compileSdk 35 + targetSdk 28 是留给 Android 6(API 23) 老盒子的稳妥组合
+    compileSdk 35
+    buildToolsVersion '34.0.0'
+
+    // -----------------------------------------------------------------------
+    // 固定签名：仓库内 keystore/tvwebdavbox.jks。
+    // 以前用 debug 签名，而 debug keystore 在每台机器/每次 CI 运行都会重新生成，
+    // 导致每个版本签名都不同、每次都提示"签名不一致"无法覆盖安装。
+    // 改成固定 keystore 后，本地与 Actions 出的包签名完全一致，可以直接覆盖升级。
+    // -----------------------------------------------------------------------
+    // 签名口令不再写进仓库：优先环境变量（CI Secrets / 本机 export），
+    // 其次本机用户级 ~/.gradle/gradle.properties（不进版本库）。
+    // 仓库内只保留 alias 与 keystore 文件名这类非机密信息。
+    // -----------------------------------------------------------------------
+    // 同一个口令有几种常见写法，任意命中即可：
+    //   环境变量 RELEASE_STORE_PASSWORD / 属性 releaseStorePassword / storePassword
+    // GNU 风格全大写写法（写进 ~/.gradle/gradle.properties 时很容易照抄成这种）
+    def signingValue = { List envKeys, List propKeys ->
+        for (String k : envKeys) {
+            String v = System.getenv(k)
+            if (v != null && !v.isEmpty()) return v
+        }
+        for (String k : propKeys) {
+            String v = System.getProperty(k)
+            if (v != null && !v.isEmpty()) return v
+            Object p = project.findProperty(k)
+            if (p != null && !p.toString().isEmpty()) return p.toString()
+        }
+        return null
+    }
+    def releaseKeystore = rootProject.file(
+            signingValue(['RELEASE_STORE_FILE'], ['releaseStoreFile', 'RELEASE_STORE_FILE', 'storeFile'])
+                    ?: 'keystore/tvwebdavbox.jks')
+    def storePass = signingValue(['RELEASE_STORE_PASSWORD', 'RELEASESTOREPASSWORD'],
+            ['releaseStorePassword', 'storePassword', 'RELEASE_STORE_PASSWORD', 'RELEASESTOREPASSWORD'])
+    def keyPass = signingValue(['RELEASE_KEY_PASSWORD', 'RELEASEKEYPASSWORD'],
+            ['releaseKeyPassword', 'keyPassword', 'RELEASE_KEY_PASSWORD', 'RELEASEKEYPASSWORD'])
+    def keyAliasName = signingValue(['RELEASE_KEY_ALIAS'],
+            ['releaseKeyAlias', 'keyAlias', 'RELEASE_KEY_ALIAS']) ?: 'tvwebdavbox'
+    // 三个条件同时满足才算"能签正式包"，否则退回 debug 签名，绝不把空口令当密码用
+    def signingReady = releaseKeystore.exists() && storePass != null && keyPass != null
+
+    signingConfigs {
+        release {
+            if (signingReady) {
+                storeFile releaseKeystore
+                storePassword storePass
+                keyAlias keyAliasName
+                keyPassword keyPass
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId 'com.csc.tvstore'
+        // Android 6.0 (API 23) 是最低版本；不设 ABI 过滤，本工程无原生库
+        minSdk 23
+        targetSdk 28
+        // 版本号规则：major*1000000 + minor*1000 + patch，与 CI（tag 派生）完全一致
+        versionCode 1
+        versionName '0.1.0'
+
+        // 把默认 WebDAV 配置编译进 APK
+        buildConfigField "String", "DAV_URL", "\"${javaEscape(davUrl)}\""
+        buildConfigField "String", "DAV_USER", "\"${javaEscape(davUser)}\""
+        buildConfigField "String", "DAV_PASSWORD", "\"${javaEscape(davPassword)}\""
+        buildConfigField "String", "DAV_ROOT", "\"${javaEscape(davRoot)}\""
+        buildConfigField "boolean", "DAV_INSECURE", "${davInsecure == 'true'}"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    if (!signingReady) {
+        def reason = !releaseKeystore.exists() ? "找不到 keystore：${releaseKeystore}"
+                : (storePass == null ? '缺少 storePassword' : '缺少 keyPassword')
+        logger.warn('[签名] ' + reason + '，本次转为 debug 签名。\n' +
+                '   本地构建：在 ' + new File(gradle.gradleUserHomeDir, 'gradle.properties').absolutePath +
+                ' 里写两行（文件名就这两个驼峰键）：\n' +
+                '     releaseStorePassword=xxx\n' +
+                '     releaseKeyPassword=xxx\n' +
+                '   CI 构建：GitHub Secrets 里配 RELEASE_STORE_PASSWORD / RELEASE_KEY_PASSWORD。')
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+        }
+        release {
+            // 小体量应用，关闭混淆以保证 OkHttp / ContentProvider 在旧机型上稳定运行
+            minifyEnabled false
+            shrinkResources false
+            // 有固定 keystore + 口令才用正式签名；缺任意一项退回 debug 签名（会提示一次）
+            signingConfig signingReady ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        // Java 8 字节码由 D8 desugar，可在 API 23 上运行
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        // 面向老电视盒子侧载，不追求商店 targetSdk 要求
+        abortOnError false
+        disable 'ExpiredTargetSdkVersion'
+        checkReleaseBuilds false
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = "TVStore_v${variant.versionName}_${variant.buildType.name}.apk"
+        }
+    }
+}
+
+dependencies {
+    // 唯一第三方依赖：OkHttp 3.12.x 是兼容 API 21+ / Java 7 的最后一代，体积小且对老设备友好
+    implementation 'com.squareup.okhttp3:okhttp:3.12.13'
+}

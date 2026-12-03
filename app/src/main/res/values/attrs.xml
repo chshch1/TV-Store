@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="colorBg" format="color" />
+    <attr name="colorPanel" format="color" />
+    <attr name="colorRowSelected" format="color" />
+    <attr name="colorRowPressed" format="color" />
+    <attr name="colorAccent" format="color" />
+    <attr name="colorTextPrimary" format="color" />
+    <attr name="colorTextSecondary" format="color" />
+    <attr name="colorTextInput" format="color" />
+    <attr name="colorDivider" format="color" />
+    <attr name="colorFolder" format="color" />
+    <attr name="colorFile" format="color" />
+</resources>
