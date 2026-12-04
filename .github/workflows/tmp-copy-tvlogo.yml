@@ -2,12 +2,9 @@ name: tmp-copy-tvlogo
 
 on:
   push:
-    paths:
-      - '.github/workflows/tmp-copy-tvlogo.yml'
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: write-all
 
 jobs:
   copy:
@@ -35,7 +32,7 @@ jobs:
         run: |
           git config user.name chshch1
           git config user.email chshch1@users.noreply.github.com
-          git add tvlogo tvlogo_count.txt
+          git add -A -- tvlogo tvlogo_count.txt
           if [ -z "$(git status --porcelain -- tvlogo tvlogo_count.txt)" ]; then echo no-change; exit 0; fi
           git commit -m "feat: 新增 tvlogo/（复制自 chshch1/logo） [skip ci]"
           for i in 1 2 3; do git push origin HEAD && exit 0; git pull --rebase --autostash || true; done
