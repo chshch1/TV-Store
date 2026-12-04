@@ -1,0 +1,151 @@
+name: tmp add icons
+
+on: push
+
+permissions:
+  contents: write
+
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add missing icons
+        run: |
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          python3 - <<'PY'
+          import os, urllib.parse, urllib.request
+          want = """
+          旅游卫视
+          山东教育
+          中国教育1
+          中国电影
+          农林卫视
+          安多卫视
+          广东影视
+          广西影视
+          广西新闻
+          广西综艺
+          广西都市
+          江苏
+          珠江
+          广西
+          熊猫
+          IPTV野外
+          IPTV军旅剧场
+          上海第一财经
+          北京纪实科教
+          南京十八
+          南京教科
+          南京新闻综合
+          南通新闻综合
+          吉林乡村
+          吉林影视
+          吉林生活
+          吉林综艺文化
+          吉林都市
+          大湾区卫视
+          宿迁新闻综合
+          广东珠江
+          徐州新闻综合
+          江苏国际
+          江苏城市
+          江苏影视
+          江苏教育
+          江苏综艺
+          泰州新闻综合
+          海峡卫视
+          连云港新闻综合
+          金色
+          陕西体育休闲
+          陕西新闻资讯
+          陕西都市青春
+          CGTN西语
+          CGTN阿语
+          IPTV少儿动画
+          IPTV热播剧场
+          IPTV经典电影
+          IPTV都市剧场
+          IPTV魅力时尚
+          北京体育休闲
+          北京国际
+          北京影视
+          北京文艺
+          北京新闻
+          北京生活
+          北京财经
+          厦门卫视
+          淘剧场
+          淘娱乐
+          淘电影
+          爱上4K
+          睛彩广场舞
+          睛彩竞技
+          睛彩篮球
+          睛彩青少
+          萌宠TV
+          CCTV8K
+          淘BABY
+          CCTV第一剧场
+          CGTNDOCUMENTARY
+          上视新闻
+          中国天气
+          五星体育
+          哈尔滨影视
+          哈尔滨新闻综合
+          哈尔滨生活
+          宜兴新闻
+          揭阳综合
+          明珠
+          汕头经济生活
+          潮州综合
+          精彩影视
+          翡翠
+          重温经典
+          镇江新闻
+          长影
+          黑龙江农业科教
+          黑龙江文体
+          黑龙江新闻法治
+          黑龙江都市
+          """
+          want = [w.strip() for w in want.strip().split('\n') if w.strip()]
+          def norm(s):
+              return s.replace(' ', '').replace('-', '').replace('_', '').lower()
+          have = {f[:-4] for f in os.listdir('tvlogo') if f.lower().endswith('.png')}
+          haven = {norm(x) for x in have}
+          print('tvlogo 现有 %d 个' % len(have))
+          base = 'https://gcore.jsdelivr.net/gh/taksssss/tv/icon/'
+          added, skip, fail = [], [], []
+          for name in want:
+              if norm(name) in haven:
+                  skip.append(name)
+                  continue
+              url = base + urllib.parse.quote(name + '.png')
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as r:
+                      data = r.read()
+              except Exception as e:
+                  fail.append((name, str(e)[:40]))
+                  continue
+              if not data.startswith(b'\x89PNG'):
+                  fail.append((name, 'not png'))
+                  continue
+              open(os.path.join('tvlogo', name + '.png'), 'wb').write(data)
+              added.append(name)
+              haven.add(norm(name))
+          print('清单 %d | 已有跳过 %d | 新增 %d | 失败 %d' % (len(want), len(skip), len(added), len(fail)))
+          print('跳过:', ' '.join(skip) or '无')
+          print('新增:', ' '.join(added) or '无')
+          print('失败:', fail or '无')
+          PY
+          du -sh tvlogo
+          git add tvlogo
+          git commit -m "chore: 补齐 cj/fy 引用的台标（不覆盖已有）" || true
+          git rm -f .github/workflows/tmp-add-icons.yml || true
+          git add -A
+          git commit -m "chore: 移除临时作业" || true
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
