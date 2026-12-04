@@ -28,12 +28,12 @@ jobs:
           python3 sync_icons.py
           git config user.name "chshch1"
           git config user.email "chshch1@users.noreply.github.com"
-          if [ -z "$(git status --porcelain -- tvlogo)" ]; then
+          if [ -z "$(git status --porcelain -- tvlogo sync_last.log)" ]; then
             echo "没有新增台标"
             exit 0
           fi
           added=$(git status --porcelain -- tvlogo | wc -l)
-          git add tvlogo
+          git add tvlogo sync_last.log
           git commit -m "chore: 补齐台标 ${added} 个（不覆盖已有）"
           for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
           exit 1
