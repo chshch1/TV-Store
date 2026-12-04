@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-从 taksssss/tv 补齐 tvlogo/ 里缺的台标：已有同名文件一律保留，不覆盖。
-
-数据源：https://raw.githubusercontent.com/taksssss/tv/main/iconList_default.json
-        （该仓库每天重建这份“频道名 → 图标 URL”的全量表）
+按 keep.txt 清单维护 tvlogo/：只保留清单里的图标，只补清单里缺的。
 
 规则：
-    1) tvlogo/ 已有同名（忽略大小写、空格、- _）→ 跳过，保留本地原图
-    2) 缺失的才下载：先 gcore.jsDelivr，失败再试 raw.githubusercontent，各自重试 2 次
-    3) 文件名含路径分隔符或过长跳过
-    4) 失败清单写到 sync_last.log，随台标一起提交，方便回看
+    1) keep.txt 存在时启用“清单模式”：
+       - 删除 tvlogo/ 里不在清单的 PNG（清单外一律不要）
+       - 只从 taksssss/tv 下载清单内缺的，已有同名不覆盖
+    2) keep.txt 不存在时退化为“全量补齐”（保留旧行为，不会误删）
+    3) 下载先试 gcore CDN，失败退到 raw.githubusercontent，各自重试 2 次
+    4) 日志写 sync_last.log，随提交入库
 
-在 TV-Store 自己的 Actions 里跑，用本仓 GITHUB_TOKEN 提交，不需要跨仓权限。
+keep.txt：每行一个文件名（可不带 .png），与三份列表实际引用的图标一致。
+在 TV-Store 自己的 Actions 里跑，用本仓 GITHUB_TOKEN 提交。
 """
 import argparse
 import concurrent.futures
@@ -25,6 +25,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICON_DIR = os.path.join(HERE, "tvlogo")
+KEEP_FILE = os.path.join(HERE, "keep.txt")
 LOG_FILE = os.path.join(HERE, "sync_last.log")
 LIST_URL = "https://raw.githubusercontent.com/taksssss/tv/main/iconList_default.json"
 CDN = "https://gcore.jsdelivr.net/gh/taksssss/tv/icon/"
@@ -53,6 +54,20 @@ def load_list():
     raise SystemExit("上游清单拉不下来，本次跳过")
 
 
+def load_keep():
+    if not os.path.exists(KEEP_FILE):
+        return None
+    out = set()
+    for line in io.open(KEEP_FILE, encoding="utf-8"):
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.lower().endswith(".png"):
+            s = s[:-4]
+        out.add(norm(s))
+    return out or None
+
+
 def existing():
     if not os.path.isdir(ICON_DIR):
         os.makedirs(ICON_DIR)
@@ -68,15 +83,16 @@ def safe(name):
 
 def download(item):
     name, q = item
+    last = "unknown"
     for src in (CDN, RAW):
         for attempt in range(2):
             try:
                 data = fetch(src + q, 25)
             except Exception as e:
+                last = str(e)[:60]
                 if attempt == 0:
                     time.sleep(0.4)
                     continue
-                last = str(e)[:60]
                 break
             if not data.startswith(PNG_MAGIC):
                 last = "not-png"
@@ -95,15 +111,32 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=5)
+    ap.add_argument("--no-prune", action="store_true", help="不删清单外的图标")
     args = ap.parse_args()
 
+    keep = load_keep()
     data = load_list()
     haven = existing()
-    print("上游清单 %d 条 | tvlogo 现有 %d 个" % (len(data), len(haven)))
+    print("上游清单 %d 条 | tvlogo 现有 %d 个 | keep %s"
+          % (len(data), len(haven), ("%d 条" % len(keep)) if keep else "未启用（全量模式）"))
 
+    removed = 0
+    if keep is not None and not args.no_prune:
+        for f in sorted(os.listdir(ICON_DIR)):
+            if not f.lower().endswith(".png"):
+                continue
+            if norm(f[:-4]) not in keep:
+                os.remove(os.path.join(ICON_DIR, f))
+                removed += 1
+        print("清理掉 %d 个不在清单里的图标" % removed)
+        haven = existing()
+
+    table = {norm(k): k for k in data}
     todo, bad = [], []
-    for name in sorted(data):
-        if norm(name) in haven:
+    for n, name in table.items():
+        if n in haven:
+            continue
+        if keep is not None and n not in keep:
             continue
         if not safe(name):
             bad.append(name)
@@ -111,31 +144,31 @@ def main():
         todo.append((name, urllib.parse.quote(name + ".png")))
 
     print("待补 %d 个 | 非法名跳过 %d 个" % (len(todo), len(bad)))
-    if args.dry_run:
-        return
-    if not todo:
-        with io.open(LOG_FILE, "w", encoding="utf-8", newline="\n") as f:
-            f.write("无需补齐：tvlogo 已覆盖上游 %d 条清单\n" % len(data))
-        return
+    if keep is not None:
+        lack = sorted(keep - haven - set(table))
+        if lack:
+            print("清单内但上游没有（需手工补图）%d 个: %s" % (len(lack), " ".join(lack[:12])))
 
-    ok, fail, total_bytes = 0, 0, 0
+    ok = fail = total_bytes = 0
     fails = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
-        for name, st, size in ex.map(download, todo):
-            if st == "ok":
-                ok += 1
-                total_bytes += size
-            else:
-                fail += 1
-                fails.append((name, st))
+    if todo and not args.dry_run:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
+            for name, st, size in ex.map(download, todo):
+                if st == "ok":
+                    ok += 1
+                    total_bytes += size
+                else:
+                    fail += 1
+                    fails.append((name, st))
 
-    now = len([f for f in os.listdir(ICON_DIR) if f.lower().endswith(".png")])
+    now = len([f for f in os.listdir(ICON_DIR) if f.lower().endswith(".png")]) if os.path.isdir(ICON_DIR) else 0
     lines = [
-        "%s" % time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
-        "清单 %d | 待补 %d | 新增 %d (%.1f MB) | 失败 %d | tvlogo 共 %d"
-        % (len(data), len(todo), ok, total_bytes / 1048576.0, fail, now),
+        time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
+        "模式 %s | 上游 %d | keep %s | 清理 %d | 新增 %d (%.2f MB) | 失败 %d | tvlogo 共 %d"
+        % ("清单模式" if keep else "全量模式", len(data), len(keep) if keep else "-",
+           removed, ok, total_bytes / 1048576.0, fail, now),
     ]
-    for n, st in fails[:60]:
+    for n, st in fails[:40]:
         lines.append("  失败 %s -> %s" % (n, st))
     with io.open(LOG_FILE, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
