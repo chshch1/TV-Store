@@ -6,6 +6,7 @@
 只同步 112114.xml：它是三份列表 tvg-id 的唯一依据（channel id 就是频道名），
 其他源（51zmt / epg.pw）id 是数字，与列表对不上，同步过去也没用。
 
+注意：读子目录必须用 git/trees?recursive=1，不递归时只返回顶层。
 任何失败也写 tvepg/status.json（带 error 字段），保证可追查，不静默失败。
 """
 import base64
@@ -55,18 +56,21 @@ def main():
         return
 
     try:
-        tree = gh_json(API + "/git/trees/main", token)
+        # recursive=1 必须带，否否则子目录里的文件不会出现
+        tree = gh_json(API + "/git/trees/main?recursive=1", token)
     except Exception as e:
         write_status(ok=False, error="取 tree 失败: %s" % str(e)[:180])
         return
 
-    shas = {e["path"]: e["sha"] for e in tree.get("tree", [])
+    entries = tree.get("tree", [])
+    shas = {e["path"]: e["sha"] for e in entries
             if e.get("type") == "blob" and e.get("path") == SRC_PATH}
     if SRC_PATH not in shas:
-        epg_files = [e["path"] for e in tree.get("tree", [])
+        epg_files = [e["path"] for e in entries
                      if e.get("type") == "blob" and e["path"].startswith("epg/")]
         write_status(ok=False, error="上游没有 %s" % SRC_PATH,
-                     upstream_epg=epg_files[:20])
+                     truncated=tree.get("truncated"),
+                     entries=len(entries), upstream_epg=epg_files[:20])
         return
 
     try:
