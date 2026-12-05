@@ -2,6 +2,7 @@ name: sync icons
 
 # 每天拉 Heb-Logo 的 hb/fy/cj 三份列表刷新 keep.txt，只补列表用到且本地缺的台标；
 # 已有同名一律保留，不覆盖，也从不删文件。
+# 需在仓库 Secrets 配置 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read）；未配则沿用旧 keep.txt。
 on:
   schedule:
     - cron: '0 18 * * *'   # 北京时间 02:00（UTC 前一日 18:00）
