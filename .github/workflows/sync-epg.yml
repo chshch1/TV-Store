@@ -1,0 +1,52 @@
+name: sync epg
+
+# 从 Heb-Logo 把 112114 节目单同步到 tvepg/，公开可订阅（jsDelivr / raw 均可）。
+# 每天两次（北京 04:00 / 16:00），内容不变不提交。
+on:
+  schedule:
+    - cron: '0 20 * * *'   # 北京时间 04:00
+    - cron: '0 8 * * *'    # 北京时间 16:00
+  workflow_dispatch:
+  push:
+    paths:
+      - 'sync_epg.py'
+      - '.github/workflows/sync-epg.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-epg
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync 112114 epg
+        env:
+          HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
+        run: |
+          set +e
+          python3 sync_epg.py
+          echo "sync_epg.py exit=$?"
+          set -e
+      - name: Commit if changed
+        run: |
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- tvepg)" ]; then
+            echo "没有变化"
+            exit 0
+          fi
+          mb=$(du -sm tvepg 2>/dev/null | cut -f1)
+          git add tvepg
+          git commit -m "chore(epg): 同步 112114 节目单（tvepg 共 ${mb} MB）"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase --autostash || true
+            sleep 3
+          done
+          exit 1
