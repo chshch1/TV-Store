@@ -1,6 +1,7 @@
 name: sync icons
 
-# 每天从 taksssss/tv 补齐缺失台标；已有同名一律保留，不覆盖。
+# 每天拉 Heb-Logo 的 hb/fy/cj 三份列表刷新 keep.txt，只补列表用到且本地缺的台标；
+# 已有同名一律保留，不覆盖，也从不删文件。
 on:
   schedule:
     - cron: '0 18 * * *'   # 北京时间 02:00（UTC 前一日 18:00）
@@ -24,16 +25,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Sync missing icons
+        env:
+          HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
         run: |
+          set +e
           python3 sync_icons.py
+          rc=$?
+          set -e
+          echo "sync_icons.py exit=$rc"
           git config user.name "chshch1"
           git config user.email "chshch1@users.noreply.github.com"
-          if [ -z "$(git status --porcelain -- tvlogo sync_last.log)" ]; then
-            echo "没有新增台标"
+          if [ -z "$(git status --porcelain -- tvlogo keep.txt sync_last.log)" ]; then
+            echo "没有变化"
             exit 0
           fi
-          added=$(git status --porcelain -- tvlogo | wc -l)
-          git add tvlogo sync_last.log
-          git commit -m "chore: 补齐台标 ${added} 个（不覆盖已有）"
+          added=$(git status --porcelain -- tvlogo | grep -c '^??' || true)
+          git add tvlogo keep.txt sync_last.log
+          git commit -m "chore: 同步台标（新增 ${added} 个，不覆盖已有）"
           for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
           exit 1
