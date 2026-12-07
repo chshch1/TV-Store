@@ -1,0 +1,41 @@
+name: add fallback icon v2
+
+# 一次性：新增 tvlogo/暂无图标v2.png（内容同 v1，仅换文件名以绕开 CDN 缓存），完成即删除。
+on:
+  push:
+    paths:
+      - '.github/workflows/add-fallback-icon-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: 拉取并校验
+        run: |
+          curl -fsSL -o /tmp/v2.png "https://aka.doubaocdn.com/s/aQk4gx4eEO"
+          python3 - <<'PY'
+          import struct
+          d = open('/tmp/v2.png','rb').read()
+          assert d[:8] == b'\x89PNG\r\n\x1a\n', '不是 PNG'
+          w, h, depth, ctype = struct.unpack('>IIBB', d[16:26])
+          print('尺寸 %dx%d color_type=%d' % (w, h, ctype))
+          assert (w, h) == (600, 216), '尺寸不对'
+          assert ctype == 6, '不是 RGBA'
+          PY
+          cp /tmp/v2.png "tvlogo/暂无图标v2.png"
+      - name: 提交
+        run: |
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          git checkout -B main
+          if [ -z "$(git status --porcelain -- tvlogo)" ]; then echo "没有变化"; exit 0; fi
+          git add "tvlogo/暂无图标v2.png"
+          git commit -m "chore: 新增暂无图标v2.png（仿上视新闻版，2.78:1 / 纯白）"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
