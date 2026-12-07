@@ -4,10 +4,13 @@
 每日增量补齐 tvlogo/：只补「列表用到、本地没有」的图标，从不删文件。
 
 流程：
-    1) 若配了 HEB_TOKEN：拉 Heb-Logo 的 hb/fy/cj 三份 m3u，重新生成 keep.txt
+    1) 若配了 HEB_TOKEN：拉 Heb-Logo 的 hb/fy/cj 三份 m3u，重新生成 keep.txt。
+       清单口径 = 列表里已引用的台标名 ∪ 列表里的频道名（后者只保留上游有图的）。
+       否则会出现死循环：库里没图 -> 生成器只敢用库里有的 -> keep 里不出现新名字
+       -> 永远补不进来。改成先把图补上，下一轮出列表时生成器才能命中。
        — 任一份拉不下来就沿用旧 keep.txt，不覆盖、不报错退出
        未配 HEB_TOKEN：直接用现有 keep.txt
-    2) 只在 keep 范围内补缺失图标；无 keep.txt 时退化为上游全表补齐
+    2) 只在 keep 范围内补缺失图标；无 keep.txt 时退化为上游全表补齐耳机
     3) 已有同名（忽略空格/横线/下划线/大小写）一律跳过，不覆盖、不重下
     4) 从不删除 tvlogo/ 里已有的 PNG
     5) 运行摘要只打印到 Actions 日志，不落盘；keep.txt 随提交入库
@@ -37,10 +40,18 @@ HEB_REPO = "chshch1/Heb-Logo"
 HEB_LISTS = ("hb.m3u", "fy.m3u", "cj.m3u")
 GH_API = "https://api.github.com/repos/" + HEB_REPO
 LOGO_RE = re.compile(r'tvg-logo="([^"]+)"')
+# #EXTINF:-1 group-title="…" tvg-logo="…",频道名 —— 属性段不含逗号，第一个逗号之后即频道名
+TITLE_RE = re.compile(r'^#EXTINF[^,]*,([^,]*)$', re.M)
 
 
 def norm(s):
     return s.replace(" ", "").replace("-", "").replace("_", "").lower()
+
+
+def safe(name):
+    if not name or len(name) > 120:
+        return False
+    return not any(c in name for c in "/\\\x00") and name not in (".", "..")
 
 
 def fetch(url, timeout=30, headers=None):
@@ -99,8 +110,18 @@ def extract_names(text):
     return out
 
 
+def extract_titles(text):
+    """从一份 m3u 里抽出频道名（#EXTINF 行第一个逗号之后的部分）"""
+    out = set()
+    for m in TITLE_RE.finditer(text):
+        t = m.group(1).strip()
+        if t and safe(t):
+            out.add(t)
+    return out
+
+
 def fetch_heb_keep(token):
-    """拉三份列表重算 keep；任何一份不成即抛异常，由调用方降级"""
+    """拉三份列表重算 keep，返回（已引用台标名, 频道名）；任何一份不成即抛异常"""
     tree = gh_json(GH_API + "/git/trees/main", token)
     if tree.get("truncated"):
         raise RuntimeError("tree 被截断")
@@ -110,6 +131,7 @@ def fetch_heb_keep(token):
     if miss:
         raise RuntimeError("列表缺失: " + ",".join(miss))
     names = set()
+    titles = set()
     for f in HEB_LISTS:
         blob = gh_json(GH_API + "/git/blobs/" + blobs[f], token)
         if blob.get("encoding") != "base64":
@@ -118,15 +140,17 @@ def fetch_heb_keep(token):
         got = extract_names(text)
         if not got:
             raise RuntimeError(f + " 没解析出任何台标引用")
-        print("  %s -> %d 个台标引用" % (f, len(got)))
+        got_titles = extract_titles(text)
+        print("  %s -> %d 个台标引用 | %d 个频道名" % (f, len(got), len(got_titles)))
         names |= got
-    return names
+        titles |= got_titles
+    return names, titles
 
 
 def write_keep(names):
     lines = [
         "# 由 sync_icons.py 根据 Heb-Logo 的 hb/fy/cj 三份列表自动刷新，勿手工改",
-        "# 每行一个 tvlogo 文件名；仅用于判断「补哪些图标」，不用于删除",
+        "# 每行一个台标名：列表已引用的 + 列表频道名中上游有图的；仅用于判断补哪些，不用于删除",
     ]
     lines += sorted(names, key=lambda s: (s.lower(), s))
     with io.open(KEEP_FILE, "w", encoding="utf-8", newline="\n") as f:
@@ -138,12 +162,6 @@ def existing():
         os.makedirs(ICON_DIR)
         return set()
     return {norm(f[:-4]) for f in os.listdir(ICON_DIR) if f.lower().endswith(".png")}
-
-
-def safe(name):
-    if not name or len(name) > 120:
-        return False
-    return not any(c in name for c in "/\\\x00") and name not in (".", "..")
 
 
 def download(item):
@@ -180,14 +198,19 @@ def main():
 
     keep = load_keep()
     source = "沿用旧 keep.txt"
+    data = load_list()
+    table = {norm(k): k for k in data}
     token = (os.environ.get("HEB_TOKEN") or "").strip()
     if token:
         try:
-            fresh = fetch_heb_keep(token)
-            write_keep(fresh)
-            keep = {norm(n) for n in fresh}
+            fresh_names, fresh_titles = fetch_heb_keep(token)
+            cand = {t for t in fresh_titles if norm(t) in table}
+            keys = fresh_names | cand
+            write_keep(keys)
+            keep = {norm(n) for n in keys}
             source = "按列表刷新"
-            print("keep.txt 已刷新: %d 条" % len(fresh))
+            print("keep.txt 已刷新: %d 条（已引用台标 %d + 上游有图的频道名 %d）"
+                  % (len(keys), len(fresh_names), len(cand)))
         except Exception as e:
             print("刷新 keep 失败，沿用旧清单: %s" % str(e)[:140])
             source = "刷新失败，沿用旧 keep.txt"
@@ -197,12 +220,10 @@ def main():
     if keep is None:
         source = "无清单，全量模式"
 
-    data = load_list()
     haven = existing()
     print("上游清单 %d 条 | tvlogo 现有 %d 个 | keep %s（%s）"
           % (len(data), len(haven), ("%d 条" % len(keep)) if keep else "未启用", source))
 
-    table = {norm(k): k for k in data}
     todo, bad = [], []
     for n, name in table.items():
         if n in haven:
@@ -218,7 +239,7 @@ def main():
     if keep is not None:
         lack = sorted(keep - haven - set(table))
         if lack:
-            print("清单内但上游没有（需手工补图）%d 个: %s" % (len(lack), " ".join(lack[:12])))
+            print("清单内但上游没有图（生成器只能落兜底）%d 个: %s" % (len(lack), " ".join(lack[:12])))
 
     ok = fail = total_bytes = 0
     fails = []
