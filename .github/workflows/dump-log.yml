@@ -1,6 +1,6 @@
 name: dump log
 
-# 一次性：抓 patch build trigger 失败步骤的日志尾部到 why.txt，读完即删。
+# 一次性：把最近一次 patch build trigger 运行的全部步骤日志尾部写到 why.txt，读完即删。
 on:
   push:
     paths:
@@ -21,27 +21,26 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PY'
-          import io, json, os, re, urllib.request, zipfile
+          import io, json, os, urllib.request, zipfile
           T = os.environ["GH_TOKEN"]
           H = {"Authorization": "Bearer " + T, "Accept": "application/vnd.github+json"}
-          runs = json.loads(urllib.request.urlopen(urllib.request.Request(
-              "https://api.github.com/repos/chshch1/TV-Store/actions/runs?per_page=20", headers=H), timeout=30).read())
+          u = "https://api.github.com/repos/chshch1/TV-Store/actions/runs?per_page=20"
+          runs = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read())
           rid = None
           for r in runs["workflow_runs"]:
               if r["name"] == "patch build trigger":
                   rid = r["id"]
                   print("run", rid, r["conclusion"])
                   break
-          out = []
+          out = ["run_id=%s" % rid]
           if rid:
-              z = urllib.request.urlopen(urllib.request.Request(
-                  "https://api.github.com/repos/chshch1/TV-Store/actions/runs/%d/logs" % rid, headers=H), timeout=60).read()
+              lu = "https://api.github.com/repos/chshch1/TV-Store/actions/runs/%d/logs" % rid
+              z = urllib.request.urlopen(urllib.request.Request(lu, headers=H), timeout=60).read()
               zf = zipfile.ZipFile(io.BytesIO(z))
               for n in zf.namelist():
-                  if "改写触发条件" in n or "\u6539\u5199" in n:
-                      body = zf.read(n).decode("utf-8", "replace")
-                      out.append("### " + n)
-                      out.extend(re.sub(r"\x1b\[[0-9;]*m", "", body).splitlines()[-60:])
+                  body = zf.read(n).decode("utf-8", "replace")
+                  out.append("### " + n)
+                  out.extend([l[30:] for l in body.splitlines() if l.strip()][-20:])
           open("why.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
           print("\n".join(out))
           PY
@@ -51,6 +50,6 @@ jobs:
           git config user.email "chshch1@users.noreply.github.com"
           git checkout -B main
           git add why.txt
-          git commit -m "chore: 临时抓取失败日志" || exit 0
+          git commit -m "chore: 临时抓取失败日志（全部步骤）" || exit 0
           for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
           exit 1
