@@ -4,7 +4,23 @@ on:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]          # 推送 v1.2.0 这类 tag 时，额外自动发布 Release
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'keystore/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradlew'
   pull_request:
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'keystore/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradlew'
   workflow_dispatch:
 
 jobs:
