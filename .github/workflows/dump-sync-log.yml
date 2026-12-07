@@ -1,0 +1,62 @@
+name: dump sync log
+
+# 一次性：把最近一次 sync icons 的关键行写到 slog.txt，读完即删。
+on:
+  push:
+    paths:
+      - '.github/workflows/dump-sync-log.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: 抓日志
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import io, json, os, urllib.request, zipfile
+          T = os.environ["GH_TOKEN"]
+          H = {"Authorization": "Bearer " + T, "Accept": "application/vnd.github+json"}
+          u = "https://api.github.com/repos/chshch1/TV-Store/actions/runs?per_page=10"
+          runs = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read())
+          rid = None
+          for r in runs["workflow_runs"]:
+              if r["name"] == "sync icons":
+                  rid = r["id"]
+                  print("run", rid, r["conclusion"])
+                  break
+          out = ["run=%s" % rid]
+          if rid:
+              lu = "https://api.github.com/repos/chshch1/TV-Store/actions/runs/%d/logs" % rid
+              z = urllib.request.urlopen(urllib.request.Request(lu, headers=H), timeout=60).read()
+              zf = zipfile.ZipFile(io.BytesIO(z))
+              keys = ("\u53f0\u6807\u5f15\u7528", "\u9896\u9053\u540d", "keep.txt", "\u5f08\u8863", "\u4e32\u8863", "\u5f88\u8864", "\u8864", "\u988f")
+              for n in zf.namelist():
+                  if not n.startswith("sync/"):
+                      continue
+                  body = zf.read(n).decode("utf-8", "replace")
+                  for line in body.splitlines():
+                      msg = line[30:].strip() if len(line) > 30 else ""
+                      if any(k in msg for k in ("\u53f0\u6807\u5f71\u2b50",)):
+                          continue
+                      if ("->" in msg and "\u4e2a" in msg) or "keep" in msg or "\u5f02\u7A8A" in msg:
+                          out.append(msg)
+          open("slog.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          print("\n".join(out))
+          PY
+      - name: 提交
+        run: |
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          git checkout -B main
+          git add slog.txt
+          git commit -m "chore: 临时抓 sync 日志" || exit 0
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
