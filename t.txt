@@ -1,0 +1,8 @@
+size=67535  crlf=0  lf_only=630
+EXTINF lines=314
+'#EXTINF:-1 tvg-name="CCTV1" tvg-logo="https://gcore.jsdelivr.net/gh/chshch1/TV-Store@main/tvlogo/CCTV1.png" group-title="央视频道",CCTV1'
+'#EXTINF:-1 tvg-name="CCTV2" tvg-logo="https://gcore.jsdelivr.net/gh/chshch1/TV-Store@main/tvlogo/CCTV2.png" group-title="央视频道",CCTV2'
+'#EXTINF:-1 tvg-name="CCTV3" tvg-logo="https://gcore.jsdelivr.net/gh/chshch1/TV-Store@main/tvlogo/CCTV3.png" group-title="央视频道",CCTV3'
+comma count first: 1
+re.M count=314
+no-flag count=0
