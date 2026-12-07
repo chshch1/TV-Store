@@ -1,0 +1,52 @@
+name: probe titles
+
+# 一次性：把 hb.m3u 的前几条 #EXTINF 行原文写出来，定位频道名正则为何不匹配。
+on:
+  push:
+    paths:
+      - '.github/workflows/probe-titles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: 探查
+        env:
+          HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, urllib.request
+          T = os.environ["HEB_TOKEN"]
+          H = {"Authorization": "Bearer " + T, "Accept": "application/vnd.github+json"}
+          u = "https://api.github.com/repos/chshch1/Heb-Logo/contents/hb.m3u?ref=main"
+          d = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read())
+          text = base64.b64decode(d["content"]).decode("utf-8", "replace")
+          out = []
+          out.append("size=%d  crlf=%d  lf_only=%d" % (len(text), text.count("\r\n"), text.count("\n")))
+          ext = [l for l in text.splitlines() if l.startswith("#EXTINF")]
+          out.append("EXTINF lines=%d" % len(ext))
+          for l in ext[:3]:
+              out.append(repr(l))
+          out.append("comma count first: %d" % ext[0].count(",") if ext else "none")
+          pat = re.compile(r'^#EXTINF[^,]*,([^,]*)$', re.M)
+          out.append("re.M count=%d" % len(pat.findall(text)))
+          pat2 = re.compile(r'^#EXTINF[^,]*,([^,]*)$')
+          out.append("no-flag count=%d" % len(pat2.findall(text)))
+          open("t.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          print("\n".join(out))
+          PY
+      - name: 提交
+        run: |
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          git checkout -B main
+          git add t.txt
+          git commit -m "chore: 临时探查频道名行格式" || exit 0
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
