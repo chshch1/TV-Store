@@ -5,6 +5,7 @@ name: sync icons
 # 需在仓库 Secrets 配置 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read）；未配则沿用旧 keep.txt。
 # 提交后对 tvlogo/ 做一次目录级 purge（新 PNG 不再被 CDN 缓存成 404）。
 # 运行摘要只打在本步日志里，不再入库 sync_last.log（2026-12-07 清理）。
+# 2026-12-08：手动触发一次，把 keep.txt 补到与当前三份列表一致（02:00 定时未生效）。
 on:
   schedule:
     - cron: '0 18 * * *'   # 北京时间 02:00（UTC 前一日 18:00）
