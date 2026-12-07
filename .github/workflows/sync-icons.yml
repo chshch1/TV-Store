@@ -3,8 +3,8 @@ name: sync icons
 # 每天拉 Heb-Logo 的 hb/fy/cj 三份列表刷新 keep.txt，只补列表用到且本地缺的台标；
 # 已有同名一律保留，不覆盖，也从不删文件。
 # 需在仓库 Secrets 配置 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read）；未配则沿用旧 keep.txt。
-# 2026-12-07 新增：提交后对 tvlogo/ 做一次目录级 purge（新 PNG 不再被 CDN 缓存成 404）
-# 2026-12-07 触发一次 keep.txt 重算（当日 Heb-Logo 已改为按 tvlogo 真实文件表匹配）
+# 提交后对 tvlogo/ 做一次目录级 purge（新 PNG 不再被 CDN 缓存成 404）。
+# 运行摘要只打在本步日志里，不再入库 sync_last.log（2026-12-07 清理）。
 on:
   schedule:
     - cron: '0 18 * * *'   # 北京时间 02:00（UTC 前一日 18:00）
@@ -38,12 +38,12 @@ jobs:
           echo "sync_icons.py exit=$rc"
           git config user.name "chshch1"
           git config user.email "chshch1@users.noreply.github.com"
-          if [ -z "$(git status --porcelain -- tvlogo keep.txt sync_last.log)" ]; then
+          if [ -z "$(git status --porcelain -- tvlogo keep.txt)" ]; then
             echo "没有变化"
             exit 0
           fi
           added=$(git status --porcelain -- tvlogo | grep -c '^??' || true)
-          git add tvlogo keep.txt sync_last.log
+          git add tvlogo keep.txt
           git commit -m "chore: 同步台标（新增 ${added} 个，不覆盖已有）"
           for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
           exit 1
