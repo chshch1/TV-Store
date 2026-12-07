@@ -1,0 +1,40 @@
+name: add fallback icon
+
+# 一次性：把预置的兜底图标写进 tvlogo/，完成即删除本工作流。
+on:
+  push:
+    paths:
+      - '.github/workflows/add-fallback-icon.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: add-fallback-icon
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: 下载图标并校验
+        run: |
+          curl -sSL --max-time 60 -o "tvlogo/暂无图标.png" "https://aka.doubaocdn.com/s/2V5lQ7mzGN"
+          python3 -c "import struct;d=open('tvlogo/暂无图标.png','rb').read();assert d[:8]==b'\x89PNG\r\n\x1a\n','not png';w,h=struct.unpack('>II',d[16:24]);assert (w,h)==(600,300),(w,h);print('png ok',w,h,len(d))"
+      - name: 提交
+        run: |
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          git checkout -B main
+          if [ -z "$(git status --porcelain -- tvlogo)" ]; then echo "nothing"; exit 0; fi
+          git add "tvlogo/暂无图标.png"
+          git commit -m "chore(tvlogo): 新增兜底图标 暂无图标.png"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
+      - name: 刷新 gcore 缓存（tvlogo 目录）
+        if: always()
+        run: |
+          curl -sS --max-time 90 "https://purge.jsdelivr.net/gh/chshch1/TV-Store@main/tvlogo/" | head -c 200 || true
