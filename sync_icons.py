@@ -10,7 +10,7 @@
     2) 只在 keep 范围内补缺失图标；无 keep.txt 时退化为上游全表补齐
     3) 已有同名（忽略空格/横线/下划线/大小写）一律跳过，不覆盖、不重下
     4) 从不删除 tvlogo/ 里已有的 PNG
-    5) 日志写 sync_last.log；keep.txt 也会随提交入库
+    5) 运行摘要只打印到 Actions 日志，不落盘；keep.txt 随提交入库
 """
 import argparse
 import base64
@@ -26,7 +26,6 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICON_DIR = os.path.join(HERE, "tvlogo")
 KEEP_FILE = os.path.join(HERE, "keep.txt")
-LOG_FILE = os.path.join(HERE, "sync_last.log")
 
 LIST_URL = "https://raw.githubusercontent.com/taksssss/tv/main/iconList_default.json"
 CDN = "https://gcore.jsdelivr.net/gh/taksssss/tv/icon/"
@@ -242,8 +241,6 @@ def main():
     ]
     for n, st in fails[:40]:
         lines.append("  失败 %s -> %s" % (n, st))
-    with io.open(LOG_FILE, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
