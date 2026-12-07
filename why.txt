@@ -1,0 +1,48 @@
+### patch/3_改写触发条件.txt
+﻿2026-12-07T22:02:53.8633009Z ##[group]Run python3 - <<'PY'
+2026-12-07T22:02:53.8634466Z python3 - <<'PY'
+2026-12-07T22:02:53.8635883Z import re, sys
+2026-12-07T22:02:53.8637116Z p = ".github/workflows/build.yml"
+2026-12-07T22:02:53.8638636Z s = open(p, encoding="utf-8").read()
+2026-12-07T22:02:53.8640061Z old = """on:
+2026-12-07T22:02:53.8641144Z   push:
+2026-12-07T22:02:53.8642212Z     branches: [ main, master ]
+2026-12-07T22:02:53.8643811Z     tags: [ 'v*' ]          # 推送 v1.2.0 这类 tag 时，额外自动发布 Release
+2026-12-07T22:02:53.8645851Z   pull_request:
+2026-12-07T22:02:53.8647031Z   workflow_dispatch:"""
+2026-12-07T22:02:53.8648286Z new = """on:
+2026-12-07T22:02:53.8649344Z   push:
+2026-12-07T22:02:53.8650431Z     branches: [ main, master ]
+2026-12-07T22:02:53.8652006Z     tags: [ 'v*' ]          # 推送 v1.2.0 这类 tag 时，额外自动发布 Release
+2026-12-07T22:02:53.8653598Z     paths:
+2026-12-07T22:02:53.8654847Z       - 'app/**'
+2026-12-07T22:02:53.8656019Z       - 'gradle/**'
+2026-12-07T22:02:53.8657230Z       - 'keystore/**'
+2026-12-07T22:02:53.8658475Z       - 'build.gradle'
+2026-12-07T22:02:53.8659756Z       - 'settings.gradle'
+2026-12-07T22:02:53.8661109Z       - 'gradle.properties'
+2026-12-07T22:02:53.8662432Z       - 'gradlew'
+2026-12-07T22:02:53.8663624Z   pull_request:
+2026-12-07T22:02:53.8664922Z     paths:
+2026-12-07T22:02:53.8666046Z       - 'app/**'
+2026-12-07T22:02:53.8667205Z       - 'gradle/**'
+2026-12-07T22:02:53.8668399Z       - 'keystore/**'
+2026-12-07T22:02:53.8669597Z       - 'build.gradle'
+2026-12-07T22:02:53.8670809Z       - 'settings.gradle'
+2026-12-07T22:02:53.8672066Z       - 'gradle.properties'
+2026-12-07T22:02:53.8673313Z       - 'gradlew'
+2026-12-07T22:02:53.8674458Z   workflow_dispatch:"""
+2026-12-07T22:02:53.8675809Z if s.count(old) != 1:
+2026-12-07T22:02:53.8677376Z     sys.exit("anchor not found or not unique: %d" % s.count(old))
+2026-12-07T22:02:53.8679114Z s = s.replace(old, new)
+2026-12-07T22:02:53.8680424Z open(p, "w", encoding="utf-8").write(s)
+2026-12-07T22:02:53.8681780Z try:
+2026-12-07T22:02:53.8682715Z     import yaml
+2026-12-07T22:02:53.8683823Z     yaml.safe_load(s)
+2026-12-07T22:02:53.8685091Z     print("yaml ok")
+2026-12-07T22:02:53.8686276Z except Exception as e:
+2026-12-07T22:02:53.8687609Z     print("yaml check skipped/failed:", e)
+2026-12-07T22:02:53.8688991Z PY
+2026-12-07T22:02:53.8727237Z shell: /usr/bin/bash -e {0}
+2026-12-07T22:02:53.8728397Z ##[endgroup]
+2026-12-07T22:02:53.9161606Z yaml ok
