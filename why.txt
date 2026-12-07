@@ -1,48 +1,132 @@
+run_id=47929684907
+### 0_patch.txt
+o https://github.com/chshch1/TV-Store
+! [remote rejected] HEAD -> main (refusing to allow a GitHub App to create or update workflow `.github/workflows/build.yml` without `workflows` permission)
+rror: failed to push some refs to 'https://github.com/chshch1/TV-Store'
+urrent branch main is up to date.
+#[error]Process completed with exit code 1.
+ost job cleanup.
+command]/usr/bin/git version
+it version 2.56.1
+emporarily overriding HOME='/home/runner/work/_temp/1c19f166-01f7-44d7-b530-5cf7beaba375' before making global git config changes
+dding repository directory to the temporary git global config as a safe directory
+command]/usr/bin/git config --global --add safe.directory /home/runner/work/TV-Store/TV-Store
+command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+ttp.https://github.com/.extraheader
+command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+leaning up orphan processes
+### patch/system.txt
+valuating patch.if
+valuating: success()
+esult: true
+equested labels: ubuntu-latest
+ob defined at: chshch1/TV-Store/.github/workflows/patch-build-trigger.yml@refs/heads/main
+aiting for a runner to pick up this job...
+ob is waiting for a hosted runner to come online.
+ob is about to start running on the hosted runner: GitHub Actions 1000000814
+### patch/1_Set up job.txt
+6.04.1
+TS
+#[endgroup]
+#[group]Runner Image
+mage: ubuntu-26.04
+ersion: 20261129.15.1
+ncluded Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+mage Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+#[endgroup]
+#[group]GITHUB_TOKEN Permissions
+ontents: write
+etadata: read
+#[endgroup]
+ecret source: Actions
+ache mode: write
+repare workflow directory
+repare all required actions
+etting action download info
+ownload action repository 'actions/checkout@v5' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+omplete job name: patch
+### patch/2_Run actions_checkout@v5.txt
+command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+#[endgroup]
+#[group]Fetching the repository
+command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a8f7f746a862ff261d7dec4d71309df690c6cca5:refs/remotes/origin/main
+rom https://github.com/chshch1/TV-Store
+* [new ref]         a8f7f746a862ff261d7dec4d71309df690c6cca5 -> origin/main
+#[endgroup]
+#[group]Determining the checkout info
+#[endgroup]
+command]/usr/bin/git sparse-checkout disable
+command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+#[group]Checking out the ref
+command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+witched to a new branch 'main'
+ranch 'main' set up to track 'origin/main'.
+#[endgroup]
+command]/usr/bin/git log -1 --format=%H
+8f7f746a862ff261d7dec4d71309df690c6cca5
 ### patch/3_改写触发条件.txt
-﻿2026-12-07T22:02:53.8633009Z ##[group]Run python3 - <<'PY'
-2026-12-07T22:02:53.8634466Z python3 - <<'PY'
-2026-12-07T22:02:53.8635883Z import re, sys
-2026-12-07T22:02:53.8637116Z p = ".github/workflows/build.yml"
-2026-12-07T22:02:53.8638636Z s = open(p, encoding="utf-8").read()
-2026-12-07T22:02:53.8640061Z old = """on:
-2026-12-07T22:02:53.8641144Z   push:
-2026-12-07T22:02:53.8642212Z     branches: [ main, master ]
-2026-12-07T22:02:53.8643811Z     tags: [ 'v*' ]          # 推送 v1.2.0 这类 tag 时，额外自动发布 Release
-2026-12-07T22:02:53.8645851Z   pull_request:
-2026-12-07T22:02:53.8647031Z   workflow_dispatch:"""
-2026-12-07T22:02:53.8648286Z new = """on:
-2026-12-07T22:02:53.8649344Z   push:
-2026-12-07T22:02:53.8650431Z     branches: [ main, master ]
-2026-12-07T22:02:53.8652006Z     tags: [ 'v*' ]          # 推送 v1.2.0 这类 tag 时，额外自动发布 Release
-2026-12-07T22:02:53.8653598Z     paths:
-2026-12-07T22:02:53.8654847Z       - 'app/**'
-2026-12-07T22:02:53.8656019Z       - 'gradle/**'
-2026-12-07T22:02:53.8657230Z       - 'keystore/**'
-2026-12-07T22:02:53.8658475Z       - 'build.gradle'
-2026-12-07T22:02:53.8659756Z       - 'settings.gradle'
-2026-12-07T22:02:53.8661109Z       - 'gradle.properties'
-2026-12-07T22:02:53.8662432Z       - 'gradlew'
-2026-12-07T22:02:53.8663624Z   pull_request:
-2026-12-07T22:02:53.8664922Z     paths:
-2026-12-07T22:02:53.8666046Z       - 'app/**'
-2026-12-07T22:02:53.8667205Z       - 'gradle/**'
-2026-12-07T22:02:53.8668399Z       - 'keystore/**'
-2026-12-07T22:02:53.8669597Z       - 'build.gradle'
-2026-12-07T22:02:53.8670809Z       - 'settings.gradle'
-2026-12-07T22:02:53.8672066Z       - 'gradle.properties'
-2026-12-07T22:02:53.8673313Z       - 'gradlew'
-2026-12-07T22:02:53.8674458Z   workflow_dispatch:"""
-2026-12-07T22:02:53.8675809Z if s.count(old) != 1:
-2026-12-07T22:02:53.8677376Z     sys.exit("anchor not found or not unique: %d" % s.count(old))
-2026-12-07T22:02:53.8679114Z s = s.replace(old, new)
-2026-12-07T22:02:53.8680424Z open(p, "w", encoding="utf-8").write(s)
-2026-12-07T22:02:53.8681780Z try:
-2026-12-07T22:02:53.8682715Z     import yaml
-2026-12-07T22:02:53.8683823Z     yaml.safe_load(s)
-2026-12-07T22:02:53.8685091Z     print("yaml ok")
-2026-12-07T22:02:53.8686276Z except Exception as e:
-2026-12-07T22:02:53.8687609Z     print("yaml check skipped/failed:", e)
-2026-12-07T22:02:53.8688991Z PY
-2026-12-07T22:02:53.8727237Z shell: /usr/bin/bash -e {0}
-2026-12-07T22:02:53.8728397Z ##[endgroup]
-2026-12-07T22:02:53.9161606Z yaml ok
+[36;1m      - 'keystore/**'[0m
+[36;1m      - 'build.gradle'[0m
+[36;1m      - 'settings.gradle'[0m
+[36;1m      - 'gradle.properties'[0m
+[36;1m      - 'gradlew'[0m
+[36;1m  workflow_dispatch:"""[0m
+[36;1mif s.count(old) != 1:[0m
+[36;1m    sys.exit("anchor not found or not unique: %d" % s.count(old))[0m
+[36;1ms = s.replace(old, new)[0m
+[36;1mopen(p, "w", encoding="utf-8").write(s)[0m
+[36;1mtry:[0m
+[36;1m    import yaml[0m
+[36;1m    yaml.safe_load(s)[0m
+[36;1m    print("yaml ok")[0m
+[36;1mexcept Exception as e:[0m
+[36;1m    print("yaml check skipped/failed:", e)[0m
+[36;1mPY[0m
+hell: /usr/bin/bash -e {0}
+#[endgroup]
+aml ok
+### patch/4_提交.txt
+hell: /usr/bin/bash -e {0}
+#[endgroup]
+eset branch 'main'
+	.github/workflows/build.yml
+our branch is up to date with 'origin/main'.
+main e37a174] ci: Build APK 只在 Android 源码变化时构建
+o https://github.com/chshch1/TV-Store
+! [remote rejected] HEAD -> main (refusing to allow a GitHub App to create or update workflow `.github/workflows/build.yml` without `workflows` permission)
+rror: failed to push some refs to 'https://github.com/chshch1/TV-Store'
+1 file changed, 16 insertions(+)
+urrent branch main is up to date.
+o https://github.com/chshch1/TV-Store
+! [remote rejected] HEAD -> main (refusing to allow a GitHub App to create or update workflow `.github/workflows/build.yml` without `workflows` permission)
+rror: failed to push some refs to 'https://github.com/chshch1/TV-Store'
+urrent branch main is up to date.
+o https://github.com/chshch1/TV-Store
+! [remote rejected] HEAD -> main (refusing to allow a GitHub App to create or update workflow `.github/workflows/build.yml` without `workflows` permission)
+rror: failed to push some refs to 'https://github.com/chshch1/TV-Store'
+urrent branch main is up to date.
+#[error]Process completed with exit code 1.
+### patch/8_Post Run actions_checkout@v5.txt
+Post job cleanup.
+command]/usr/bin/git version
+it version 2.56.1
+emporarily overriding HOME='/home/runner/work/_temp/1c19f166-01f7-44d7-b530-5cf7beaba375' before making global git config changes
+dding repository directory to the temporary git global config as a safe directory
+command]/usr/bin/git config --global --add safe.directory /home/runner/work/TV-Store/TV-Store
+command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+ttp.https://github.com/.extraheader
+command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+### patch/9_Complete job.txt
+Cleaning up orphan processes
