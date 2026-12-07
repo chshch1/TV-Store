@@ -1,0 +1,8 @@
+run=47941281828
+[36;1mif [ -z "$(git status --porcelain -- tvlogo keep.txt)" ]; then[0m
+[36;1mgit add tvlogo keep.txt[0m
+hb.m3u -> 162 个台标引用 | 0 个频道名
+fy.m3u -> 120 个台标引用 | 0 个频道名
+cj.m3u -> 117 个台标引用 | 0 个频道名
+游清单 3267 条 | tvlogo 现有 322 个 | keep 221 条（按列表刷新）
+eep 按列表刷新 | 上游 3267 | keep 221 | 新增 0 (0.00 MB) | 失败 0 | tvlogo 共 322
