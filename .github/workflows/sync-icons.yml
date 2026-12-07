@@ -3,6 +3,8 @@ name: sync icons
 # 每天拉 Heb-Logo 的 hb/fy/cj 三份列表刷新 keep.txt，只补列表用到且本地缺的台标；
 # 已有同名一律保留，不覆盖，也从不删文件。
 # 需在仓库 Secrets 配置 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read）；未配则沿用旧 keep.txt。
+# 2026-12-07 新增：提交后对 tvlogo/ 做一次目录级 purge（新 PNG 不再被 CDN 缓存成 404）
+# 2026-12-07 触发一次 keep.txt 重算（当日 Heb-Logo 已改为按 tvlogo 真实文件表匹配）
 on:
   schedule:
     - cron: '0 18 * * *'   # 北京时间 02:00（UTC 前一日 18:00）
@@ -24,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Sync missing icons
         env:
           HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
@@ -46,7 +48,7 @@ jobs:
           for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
           exit 1
       - name: 刷新 gcore 缓存（tvlogo 目录）
-        # 新 PNG 提交后 gcore 上可能还是旧 404，这里对 tvlogo/ 目录做一次目录级 purge
+        # 新 PNG 提交后 gcore 上可能还是旧 404，这里对 tvlogo/ 做一次目录级 purge
         if: always()
         run: |
           set +e
