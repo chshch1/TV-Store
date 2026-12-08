@@ -1,11 +1,12 @@
 # 从上游源 m3u 抓外链台标入库：
 # 只补「我们三份列表里出现、本地 tvlogo 还没有、上游源里带 tvg-logo」的频道。
-# 上游对未知频道名返回 404，所以不会把占位图拉进来。
+# 上游对未知/长尾频道名返回 404，所以不会把占位图拉进来。
 import base64
 import concurrent.futures
 import io
 import json
 import os
+import urllib.parse
 import urllib.request
 
 TOKEN = (os.environ.get("HEB_TOKEN") or "").strip()
@@ -20,10 +21,19 @@ UA = "Mozilla/5.0 (compatible; TV-Store-icon-harvest)"
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 MAX_BYTES = 200 * 1024
 MAX_NEW = 400
+MAX_NAME = 60
+
+
+def encode(u):
+    """上游 logo 链接里的中文没做百分号编码，先编码再用"""
+    p = urllib.parse.urlsplit(u.strip())
+    path = urllib.parse.quote(p.path, safe="/%")
+    query = urllib.parse.quote(p.query, safe="=&%")
+    return urllib.parse.urlunsplit((p.scheme, p.netloc, path, query, p.fragment))
 
 
 def fetch(url, timeout=40):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    req = urllib.request.Request(encode(url), headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
@@ -39,7 +49,8 @@ def norm(s):
 
 
 def safe(n):
-    return bool(n) and len(n) <= 120 and not any(c in n for c in "/\\") and n not in (".", "..")
+    return (bool(n) and len(n) <= MAX_NAME
+            and not any(c in n for c in "/\\") and n not in (".", ".."))
 
 
 def parse(text, want_logo):
@@ -113,7 +124,7 @@ def main():
         if k in haven or k not in mapping:
             continue
         todo.append((name, mapping[k]))
-    print("待抓 %d 个（上限 %d）: %s" % (len(todo), MAX_NEW, [t[0] for t in todo[:6]]))
+    print("待抓 %d 个（上限 %d）" % (len(todo), MAX_NEW))
     todo = todo[:MAX_NEW]
 
     def dl(item):
@@ -143,9 +154,10 @@ def main():
                 else:
                     fails.append((name, st))
     total = len([f for f in os.listdir(ICON_DIR) if f.lower().endswith(".png")])
-    print("=== 结果 ===\n新增 %d 个 | 失败 %d | tvlogo 共 %d" % (ok, len(fails), total))
+    print("=== 结果 ===")
+    print("新增 %d 个 | 失败 %d | tvlogo 共 %d" % (ok, len(fails), total))
     for n, st in fails[:25]:
-        print("  失败 %s -> %s" % (n, st))
+        print("  失败 %s -> %s" % (n[:40], st))
 
 
 main()
