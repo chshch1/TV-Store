@@ -1,18 +1,16 @@
 name: sync icons
 
-# 每天两次（北京 08:30 / 18:30）拉 Heb-Logo 的 hb/fy/cj 三份列表刷新 tvlogo/keep.txt，
+# 每天一次（北京 08:30）拉 Heb-Logo 的 hb/fy/cj 三份列表刷新 tvlogo/keep.txt，
 # 只补列表用到且本地缺的台标；已有同名一律保留，不覆盖，也从不删文件。
 # 脚本与清单都在 tvlogo/ 目录内。
-# 8:30 紧跟 Heb-Logo 08:20 那轮之后 → 当天 18:20 的列表就能带上新图；
-# 18:30 紧跟 Heb-Logo 18:20 那轮之后 → 次日 08:20 的列表就能带上新图。
+# 8:30 紧跟 Heb-Logo 07:30 那轮之后 → 次日 07:30 的列表就能带上新图。
 # 需在仓库 Secrets 配置 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read）；未配则沿用旧 keep.txt。
 # 提交后对 tvlogo/ 做一次目录级 purge（新 PNG 不再被 CDN 缓存成 404）。
 # 运行摘要只打在本步日志里，不落盘。
-# 2026-12-08：sync_icons.py 与 keep.txt 移入 tvlogo/；定时由 02:00 改为 08:30 / 18:30。
+# 2026-12-08：sync_icons.py 与 keep.txt 移入 tvlogo/；定时由 02:00 改为 08:30（每天一轮）。
 on:
   schedule:
-    - cron: '30 0 * * *'    # 北京时间 08:30（UTC 00:30）
-    - cron: '30 10 * * *'   # 北京时间 18:30（UTC 10:30）
+    - cron: '30 0 * * *'   # 北京时间 08:30（UTC 00:30，每天一轮）
   workflow_dispatch:
   push:
     paths:
