@@ -19,7 +19,7 @@
     <img src="https://img.shields.io/badge/OkHttp-3.12.13-20B2AA?style=flat" alt="OkHttp" />
   </a>
   <a href="https://developer.android.com/jetpack">
-    <img src="https://img.shields.io/badge/Jetpack-RecyclerView%20%2B%20Room-8A2BE2?style=flat" alt="Jetpack" />
+    <img src="https://img.shields.io/badge/Jetpack-RecyclerView-8A2BE2?style=flat" alt="Jetpack" />
   </a>
   <a href="https://github.com/chshch1/TV-Store/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-E91E63?style=flat" alt="License" />
@@ -71,7 +71,7 @@ TV-Store/
 | :--- | :--- |
 | 语言 | Java 8 |
 | 网络 | OkHttp 3.12.13（GitHub API、WebDAV、APK 下载） |
-| 本地存储 | Room（已装应用、收藏 / 记录） |
+| 本地存储 | SharedPreferences（已装应用、收藏 / 记录） |
 | UI | RecyclerView + 原生控件，适配电视遥控器焦点 |
 | 平台 | minSdk 23 / targetSdk 28，Android TV 与电视盒子 |
 | 签名 | `keystore/tvwebdavbox.jks`，SHA-256 `3b150796f595b5aa2471b7e5d78e26adb7d07de38e4bcdf6cddb42a9686dd6f5` |
