@@ -1,1 +1,65 @@
-PLACEHOLDER2
+name: build epg
+
+# 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb / fy / cj 三份列表用到的频道，
+# 产物写进 tvlogo/epg.xml.gz —— 公开仓直链，播放器免 token 就能拉。
+# 为什么放在 tvlogo/：台标与节目单是同一套频道身份，放一起便于核对；且 TV-Store 是公开库，
+# 私有 Heb-Logo 的 raw 匿名 404，节目单必须落在这边才能被播放器访问。
+# 时间：北京 08:10 / 18:10，跟在 Heb-Logo 07:30 / 17:30 那两轮之后，
+#       列表里新加的频道当天就能带上节目单；与 sync-icons.yml（08:30 / 18:30）错开半小时。
+# 需要 Secrets 里的 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read），与 sync-icons.yml 共用同一个。
+# 提交信息里带上"台/条/体积"，不额外落统计文件。
+on:
+  schedule:
+    - cron: '10 0 * * *'   # 北京时间 08:10（UTC 00:10）
+    - cron: '10 10 * * *'  # 北京时间 18:10（UTC 10:10）
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tvlogo/build_epg.py'
+      - '.github/workflows/epg.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-epg
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: 合并 EPG
+        env:
+          HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
+        run: |
+          set +e
+          python3 tvlogo/build_epg.py | tee /tmp/epg.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "build_epg.py exit=$rc"
+          if [ "$rc" != "0" ]; then
+            echo "生成失败，不提交"
+            exit 1
+          fi
+          STATS=$(grep '^EPGSTATS' /tmp/epg.log | tail -1 | sed 's/^EPGSTATS //')
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- tvlogo/epg.xml.gz)" ]; then
+            echo "没有变化"
+            exit 0
+          fi
+          git add tvlogo/epg.xml.gz
+          git commit -m "chore: 合并 EPG（${STATS}）"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
+      - name: 刷新 gcore 缓存（epg.xml.gz）
+        # gz 每天更新，CDN 上可能还挂着旧版，这里对单个文件做一次 purge
+        if: always()
+        run: |
+          set +e
+          curl -sS --max-time 90 "https://purge.jsdelivr.net/gh/chshch1/TV-Store@main/tvlogo/epg.xml.gz" | head -c 300
+          echo ""
+          echo "purge 已触发（失败不影响已提交内容）"

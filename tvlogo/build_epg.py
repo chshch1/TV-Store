@@ -1,1 +1,247 @@
-PLACEHOLDER
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb/fy/cj 三份列表用到的频道。
+
+产物：tvlogo/epg.xml.gz（公开直链，播放器免 token 拉）
+
+设计要点：
+1) 这三个源都是"频道名即 id"（<channel id="CCTV1"><display-name>CCTV1</display-name>），
+   同名即同一台，合并没有 id 冲突。ERW / epg.pw 那类数字 id 源不能混拼，混了就串台。
+2) 同一频道整体只取一个源（优先级 112114 > fanmingming > peterhchina），不混合时间轴，
+   所以不存在同一时段两条节目，也不需要按 start 做跨源去重。
+3) 频道 id 我们自己定 = 频道名去空格/去后缀/小写（canon）；
+   programme 的 channel 一并改写成 canon，m3u 里的 tvg-id 只要写同一个 canon 就能对上。
+4) 只留 [-12h, +72h] 的节目、desc 截到 80 字，三源原始 26MB 压到几 MB。
+
+用法：
+    HEB_TOKEN=xxx python3 tvlogo/build_epg.py        # 从私有库 Heb-Logo 拉三份列表
+    python3 tvlogo/build_epg.py --lists ./lists      # 用本地 hb/fy/cj.m3u
+"""
+import argparse
+import gzip
+import io
+import os
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from xml.sax.saxutils import escape, quoteattr
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "epg.xml.gz")
+
+LISTS_REPO = "https://raw.githubusercontent.com/chshch1/Heb-Logo/main/"
+LIST_NAMES = ("hb.m3u", "fy.m3u", "cj.m3u")
+
+# 优先级从高到低：命中即定，后面的源只补前面的缺口
+SOURCES = (
+    ("112114", "https://raw.githubusercontent.com/taksssss/tv/main/epg/112114.xml.gz"),
+    ("fanmingming", "https://raw.githubusercontent.com/fanmingming/live/main/e.xml"),
+    ("peterhchina", "https://peterhchina.github.io/iptv/EPG.xml"),
+)
+
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+CLEAR_SUFFIX = r"(4k|4k高清|高清|普清|超清|标清)"
+CST = timezone(timedelta(hours=8))
+WIN_BACK = timedelta(hours=12)
+WIN_AHEAD = timedelta(hours=72)
+DESC_MAX = 80
+
+
+# ---------------------------------------------------------------- 归一化
+def norm(s):
+    """与 laqu_hb_m3u.py 的 norm 完全一致：去空白、小写、全角括号转半角"""
+    s = re.sub(r"\s+", "", str(s).strip().lower())
+    return s.replace("（", "(").replace("）", ")")
+
+
+def canon(s):
+    """频道 id：再剥掉 4K/高清/普清 之类后缀"""
+    return re.sub(CLEAR_SUFFIX + r"$", "", norm(s))
+
+
+def parse_time(s):
+    s = (s or "").strip()
+    for fmt in ("%Y%m%d%H%M%S %z", "%Y%m%d%H%M%S"):
+        try:
+            dt = datetime.strptime(s, fmt)
+            return dt if fmt.endswith("%z") else dt.replace(tzinfo=CST)
+        except ValueError:
+            pass
+    return None
+
+
+def tfmt(dt):
+    return dt.astimezone(CST).strftime("%Y%m%d%H%M%S +0800")
+
+
+# ---------------------------------------------------------------- 拉取
+def fetch(url, token=None, timeout=180):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        data = r.read()
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+    return data
+
+
+def list_names(text):
+    """从 m3u 里取频道名（#EXTINF 行最后一个引号外的逗号之后）"""
+    out = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s.startswith("#EXTINF"):
+            continue
+        quote, cut = False, -1
+        for i, ch in enumerate(s):
+            if ch == '"':
+                quote = not quote
+            elif ch == "," and not quote:
+                cut = i
+                break
+        if cut < 0:
+            continue
+        name = s[cut + 1:].strip()
+        if name:
+            out.append(name)
+    return out
+
+
+# ---------------------------------------------------------------- 解析 EPG
+def parse_epg(data, desc_max):
+    """返回 (名字索引 {norm名: 源内id}, 节目 {源内id: [(start, stop, title, desc)]})"""
+    idx, progs = {}, {}
+
+    def add(k, v):
+        if k and v:
+            idx.setdefault(k, v)
+
+    for _, elem in ET.iterparse(io.BytesIO(data), events=("end",)):
+        tag = elem.tag
+        if tag == "channel":
+            cid = (elem.get("id") or "").strip()
+            for d in elem.findall("display-name"):
+                add(norm(d.text or ""), cid)
+            if cid and not cid.isdigit():
+                add(norm(cid), cid)
+        elif tag == "programme":
+            cid = (elem.get("channel") or "").strip()
+            st = parse_time(elem.get("start"))
+            if cid and st is not None:
+                progs.setdefault(cid, []).append((
+                    st,
+                    parse_time(elem.get("stop")),
+                    (elem.findtext("title") or "").strip(),
+                    (elem.findtext("desc") or "").strip()[:desc_max],
+                ))
+        elem.clear()
+    return idx, progs
+
+
+# ---------------------------------------------------------------- 主流程
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lists", default=None, help="本地三份 m3u 所在目录；不给则从 Heb-Logo 拉")
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--desc-max", type=int, default=DESC_MAX)
+    args = ap.parse_args()
+
+    token = os.environ.get("HEB_TOKEN") or os.environ.get("GH_TOKEN")
+
+    # 1) 三份列表用到的频道 → canon
+    want = {}
+    for fn in LIST_NAMES:
+        if args.lists:
+            p = os.path.join(args.lists, fn)
+            if not os.path.exists(p):
+                print("跳过（本地没有）：%s" % p)
+                continue
+            text = io.open(p, encoding="utf-8-sig", errors="replace").read()
+        else:
+            if not token:
+                raise SystemExit("读私有库 Heb-Logo 需要 HEB_TOKEN")
+            text = fetch(LISTS_REPO + fn, token).decode("utf-8", "replace")
+        for n in list_names(text):
+            want.setdefault(canon(n), n)
+        print("列表 %-7s 频道 %d（累计去重 %d）" % (fn, len(list_names(text)), len(want)))
+    if not want:
+        raise SystemExit("三份列表里一个频道都没读到")
+
+    # 2) 逐源补位：同一频道只认第一个有节目的源
+    now = datetime.now(CST)
+    picked, rows, per_src = {}, [], {}
+    for label, url in SOURCES:
+        try:
+            data = fetch(url, token)
+        except Exception as e:
+            print("源 %s 拉取失败（%s），跳过" % (label, e))
+            continue
+        idx, progs = parse_epg(data, args.desc_max)
+        hit = 0
+        for c, orig in want.items():
+            if c in picked:
+                continue
+            sid = idx.get(c) or idx.get(norm(orig))
+            if not sid:
+                continue
+            kept, seen = [], set()
+            for st, sp, ti, de in progs.get(sid, ()):
+                if not (now - WIN_BACK <= st <= now + WIN_AHEAD):
+                    continue
+                k = (st, ti)
+                if k in seen:
+                    continue
+                seen.add(k)
+                kept.append((st, sp, ti, de))
+            if not kept:
+                continue
+            picked[c] = label
+            rows.extend((c, st, sp, ti, de) for st, sp, ti, de in kept)
+            hit += 1
+        per_src[label] = hit
+        print("源 %-12s 索引 %5d 台 | 本次补上 %d 台" % (label, len(idx), hit))
+
+    # 3) 输出
+    rows.sort(key=lambda r: (r[0], r[1]))
+    buf = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<tv generator-info-name="Heb-Logo EPG merge">']
+    for c in sorted(picked):
+        buf.append('  <channel id=%s><display-name>%s</display-name></channel>'
+                   % (quoteattr(c), escape(want[c])))
+    for c, st, sp, ti, de in rows:
+        attr = ' start="%s"' % tfmt(st)
+        if sp:
+            attr += ' stop="%s"' % tfmt(sp)
+        body = "    <title>%s</title>" % escape(ti)
+        if de:
+            body += "<desc>%s</desc>" % escape(de)
+        buf.append('  <programme channel=%s%s>%s</programme>' % (quoteattr(c), attr, body))
+    buf.append('</tv>')
+    raw = "\n".join(buf) + "\n"
+
+    out_dir = os.path.dirname(os.path.abspath(args.out))
+    if out_dir and not os.path.isdir(out_dir):
+        os.makedirs(out_dir)
+    with open(args.out, "wb") as f:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0, compresslevel=9) as gz:
+            gz.write(raw.encode("utf-8"))
+
+    sz = os.path.getsize(args.out) / 1024.0
+    tb = {}
+    for c, _s, _e, _t, _d in rows:
+        tb[picked[c]] = tb.get(picked[c], 0) + 1
+    print("产物：%s（明文 %.1f MB → gz %.0f KB）" % (args.out, len(raw.encode("utf-8")) / 1048576.0, sz))
+    if not rows:
+        print("警告：一条节目都没匹配上")
+    print("EPGSTATS %d 台 / %d 条 / %.0f KB（%s）"
+          % (len(picked), len(rows), sz,
+             " ".join("%s:%d" % (k, tb.get(k, 0)) for k, _ in SOURCES)))
+
+
+if __name__ == "__main__":
+    main()
