@@ -3,7 +3,9 @@
 """
 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb/fy/cj 三份列表用到的频道。
 
-产物：tvlogo/epg.xml.gz（公开直链，播放器免 token 拉）
+产物（同目录两份，内容完全一致）：
+    tvlogo/epg.xml.gz   gz 版，体积小（约 27KB），给认 gz 的播放器
+    tvlogo/epg.xml      明文版，体积大（约 0.5MB），给下拉直接当 XML 解、不认 gz 的播放器
 
 设计要点：
 1) 这三个源都是"频道名即 id"（<channel id="CCTV1"><display-name>CCTV1</display-name>），
@@ -17,6 +19,7 @@
 用法：
     HEB_TOKEN=xxx python3 tvlogo/build_epg.py        # 从私有库 Heb-Logo 拉三份列表
     python3 tvlogo/build_epg.py --lists ./lists      # 用本地 hb/fy/cj.m3u
+    python3 tvlogo/build_epg.py --no-plain           # 只出 gz，不出明文
 """
 import argparse
 import gzip
@@ -31,6 +34,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "epg.xml.gz")
+OUT_PLAIN = os.path.join(HERE, "epg.xml")
 
 LISTS_REPO = "https://raw.githubusercontent.com/chshch1/Heb-Logo/main/"
 LIST_NAMES = ("hb.m3u", "fy.m3u", "cj.m3u")
@@ -63,10 +67,10 @@ def canon(s):
 
     去短横是必须的：EPG 侧常写 CCTV-13，列表侧写 CCTV13，不去就对不上。
     CCTV4K 剥完只剩 cctv，会和真叫 CCTV 的台撞，这类保留原样。
+    必须与 laqu_hb_m3u.py 的同名函数完全一致，否则 tvg-id 对不上。
     """
-    s = str(s).strip().lower().replace("（", "(").replace("）", ")")
-    s = re.sub(r"[\s\-_·・.]+|\s", "", s)
-    s = re.sub(r"[\s\-_·・.]+", "", s)
+    s = re.sub(r"\s+", "", str(s).strip().lower()).replace("（", "(").replace("）", ")")
+    s = re.sub(r"[\-_·・.]+", "", s)
     t = re.sub(CLEAR_SUFFIX + r"$", "", s)
     return s if t in ("cctv", "cgtn", "cctv+", "") else t
 
@@ -155,7 +159,9 @@ def parse_epg(data, desc_max):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lists", default=None, help="本地三份 m3u 所在目录；不给则从 Heb-Logo 拉")
-    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--out", default=OUT, help="gz 产物路径")
+    ap.add_argument("--plain-out", default=OUT_PLAIN, help="明文产物路径（与 gz 内容完全一致）")
+    ap.add_argument("--no-plain", action="store_true", help="只出 gz，不出明文")
     ap.add_argument("--desc-max", type=int, default=DESC_MAX)
     args = ap.parse_args()
 
@@ -215,7 +221,7 @@ def main():
         per_src[label] = hit
         print("源 %-12s 索引 %5d 台 | 本次补上 %d 台" % (label, len(idx), hit))
 
-    # 3) 输出
+    # 3) 输出（gz 与明文同一份字节，只是压缩与不压缩的区别）
     rows.sort(key=lambda r: (r[0], r[1]))
     buf = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<tv generator-info-name="Heb-Logo EPG merge">']
@@ -232,19 +238,33 @@ def main():
         buf.append('  <programme channel=%s%s>%s</programme>' % (quoteattr(c), attr, body))
     buf.append('</tv>')
     raw = "\n".join(buf) + "\n"
+    raw_b = raw.encode("utf-8")
 
-    out_dir = os.path.dirname(os.path.abspath(args.out))
-    if out_dir and not os.path.isdir(out_dir):
-        os.makedirs(out_dir)
+    def mkdirs(p):
+        d = os.path.dirname(os.path.abspath(p))
+        if d and not os.path.isdir(d):
+            os.makedirs(d)
+
+    mkdirs(args.out)
     with open(args.out, "wb") as f:
         with gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0, compresslevel=9) as gz:
-            gz.write(raw.encode("utf-8"))
-
+            gz.write(raw_b)
     sz = os.path.getsize(args.out) / 1024.0
+
+    plain_sz = 0.0
+    if not args.no_plain:
+        mkdirs(args.plain_out)
+        with io.open(args.plain_out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(raw)
+        plain_sz = os.path.getsize(args.plain_out) / 1024.0
+
     tb = {}
     for c, _s, _e, _t, _d in rows:
         tb[picked[c]] = tb.get(picked[c], 0) + 1
-    print("产物：%s（明文 %.2f MB → gz %.0f KB）" % (args.out, len(raw.encode("utf-8")) / 1048576.0, sz))
+    print("产物：%s（明文 %.2f MB → gz %.0f KB）"
+          % (args.out, len(raw_b) / 1048576.0, sz))
+    if not args.no_plain:
+        print("       %s（%.0f KB，给不认 gz 的播放器）" % (args.plain_out, plain_sz))
     if not rows:
         print("警告：一条节目都没匹配上")
     print("EPGSTATS %d 台 / %d 条 / %.0f KB（%s）"
