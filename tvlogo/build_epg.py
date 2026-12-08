@@ -4,13 +4,15 @@
 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb/fy/cj 三份列表用到的频道。
 
 产物（gz + 明文各一份，内容完全一致）：
-    tvlogo/epg.xml.gz   gz 版，体积小，列表头部的 x-tvg-url 指向它
+    tvlogo/epg.xml.gz   gz 版，体积小，播放器与列表头部都能直接用
     tvlogo/epg.xml      明文版，给不认 .gz 的播放器、以及酷9 里手动填 EPG 订阅时用
 
 设计要点：
 1) 这三个源都是"频道名即 id"，同名即同一台，合并没有 id 冲突。ERW / epg.pw 那类数字 id
    源不能混拼，混了就串台。
-2) 同一频道整体只取一个源（112114 > fanmingming > peterhchina），不混合时间轴。
+2) 同一频道整体只取一个源，不混合时间轴；但"取哪个源"按新鲜度逐频道比较，不再先命中就用：
+   有正在播出的节目 > 节目最晚结束时间更晚 > SOURCES 原始顺序。
+   112114 这类常常只有前一天数据的源，因此自然落到最后兜底，不靠写死优先级。
 3) 频道 id 自己定 = canon(频道名)，programme 的 channel 一并改写，m3u 的 tvg-id 以此为准。
    一分多的写法（fy 的 "CCTV-1综合" 对源里的 "CCTV1"）走 epg_keys() 逐级放宽再取，
    取不到才放弃：先精确 canon，再逐层剥 综合/财经/新闻 这类类别后缀。
@@ -42,7 +44,7 @@ OUT_PLAIN = os.path.join(HERE, "epg.xml")
 LISTS_REPO = "https://raw.githubusercontent.com/chshch1/Heb-Logo/main/"
 LIST_NAMES = ("hb.m3u", "fy.m3u", "cj.m3u")
 
-# 优先级从高到低，命中即定，后面的源只补前面的缺口
+# 只在这三者“新鲜度完全相同”时才按这里的顺序取；实际选源由逐频道的新鲜度比较决定
 SOURCES = (
     ("112114", "https://raw.githubusercontent.com/taksssss/tv/main/epg/112114.xml.gz"),
     ("fanmingming", "https://raw.githubusercontent.com/fanmingming/live/main/e.xml"),
@@ -235,22 +237,47 @@ def main():
     if not want:
         raise SystemExit("三份列表里一个频道都没读到")
 
-    # 2) 逐源补位：同一频道只认第一个有节目的源
+    # 2) 三源全解析，逐频道比较新鲜度选源
+    #    旧逻辑是“先命中就用”（112114 > fanmingming > peterhchina），于是 112114 常只带
+    #    前一天数据、当天节目早就播完，却因为排第一而占住了这个频道的时间轴。
+    #    新口径：对每个频道把三个源都试一遍，按 (是否有正在播出的节目, 节目最晚结束时间)
+    #    比较新鲜度，更新鲜的源胜出；完全相同时才回到 SOURCES 的原始顺序。
+    #    112114 这类只有历史数据的源因此自然落到最后兜底。
     now = datetime.now(CST)
-    picked, rows, per_src = {}, [], {}
-    loose = []              # 靠剥后缀才命中的：单独计数，便于核对没有误配
-    for label, url in SOURCES:
+    parsed = []
+    for order, (label, url) in enumerate(SOURCES):
         try:
             data = fetch(url, token)
         except Exception as e:
             print("源 %s 拉取失败（%s），跳过" % (label, e))
             continue
         idx, progs = parse_epg(data, args.desc_max)
-        hit = 0
-        for c, orig in want.items():
-            if c in picked:
-                continue
-            keys = epg_keys(orig, c)
+        print("源 %-12s 名字索引 %5d 条 | 有节目 id %5d 个" % (label, len(idx), len(progs)))
+        parsed.append((order, label, idx, progs))
+    if not parsed:
+        raise SystemExit("三个源一个都没拉下来")
+
+    def freshness(kept):
+        """(当前有在播节目, 最晚节目结束时间)，越大越新鲜
+
+        没有 stop 的条目按 start 算结束时间，避免整段被当成 -inf 而误判成最旧。
+        """
+        has_now, last = 0, None
+        for st, sp, _ti, _de in kept:
+            end = sp or st
+            if st <= now and (sp is None or sp > now):
+                has_now = 1
+            if last is None or end > last:
+                last = end
+        return has_now, (last.timestamp() if last else float("-inf"))
+
+    picked, rows, loose = {}, [], []
+    per_src = {label: 0 for _o, label, _i, _p in parsed}
+    stale_only = 0
+    for c, orig in want.items():
+        keys = epg_keys(orig, c)
+        best = None            # (score, order, label, 用到的键, kept)
+        for order, label, idx, progs in parsed:
             sid, used = None, c
             for k in keys:
                 if idx.get(k):
@@ -258,8 +285,6 @@ def main():
                     break
             if not sid:
                 continue
-            if used != c:
-                loose.append((orig, used))
             kept, seen = [], set()
             for st, sp, ti, de in progs.get(sid, ()):
                 if not (now - WIN_BACK <= st <= now + WIN_AHEAD):
@@ -271,11 +296,26 @@ def main():
                 kept.append((st, sp, ti, de))
             if not kept:
                 continue
-            picked[c] = label
-            rows.extend((c, st, sp, ti, de) for st, sp, ti, de in kept)
-            hit += 1
-        per_src[label] = hit
-        print("源 %-12s 索引 %5d 台 | 本次补上 %d 台" % (label, len(idx), hit))
+            score = freshness(kept)
+            # 只有严格更新鲜才换源；score 相同保留先到的源，即原顺序优先
+            if best is None or score > best[0]:
+                best = (score, order, label, used, kept)
+        if best is None:
+            continue
+        score, _order, label, used, kept = best
+        if used != c:
+            loose.append((orig, used))
+        if score[0] == 0:
+            stale_only += 1
+        picked[c] = label
+        per_src[label] = per_src.get(label, 0) + 1
+        rows.extend((c, st, sp, ti, de) for st, sp, ti, de in kept)
+
+    print("选源：%s"
+          % " | ".join("%s %d 台" % (label, per_src.get(label, 0))
+                       for _o, label, _i, _p in parsed))
+    if stale_only:
+        print("其中 %d 台三个源都没有在播/未结束节目（全部是历史数据），属兜底填充" % stale_only)
 
     # 2.2) 松散命中留痕：这些是"列表名比源名多带了类别后缀"的台
     if loose:
