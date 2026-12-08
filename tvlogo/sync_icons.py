@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ICON_DIR = os.path.join(HERE, "tvlogo")
+ICON_DIR = HERE
 KEEP_FILE = os.path.join(HERE, "keep.txt")
 
 LIST_URL = "https://raw.githubusercontent.com/taksssss/tv/main/iconList_default.json"
