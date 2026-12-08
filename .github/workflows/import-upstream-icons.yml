@@ -1,5 +1,5 @@
 name: import upstream icons
-# 一次性：把 fy 上游的 24 张 jpg 台标下载并转成 PNG，入库 tvlogo/，跑完即删。
+# 一次性：把 fy 上游 24 张台标（已本地转成 256 色 PNG）写进 tvlogo/，跑完即删。
 on:
   push:
     paths:
@@ -12,45 +12,39 @@ permissions:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.x'
-      - name: 安装 Pillow
-        run: pip3 install --quiet pillow
-      - name: 下载并转档
+      - name: 下载入库
         run: |
           cat > items.txt <<'EOF'
-          上视东方影视	http://wapx.cmvideo.cn/202105271333_5100001715_2_HSJ720H.jpg
-          体育休闲频道	http://wapx.cmvideo.cn/202104022139_5100186459_H169_1080.jpg
-          公共新闻频道	http://wapx.cmvideo.cn/202104022138_5100186429_H169_1080.jpg
-          盐城新闻综合	http://wapx.cmvideo.cn/202212301654_5102012617_H169_1080.jpg
-          淮安新闻综合	http://wapx.cmvideo.cn/202104022141_5102012618_H169_1080.jpg
-          溧水新闻综合	http://wapx.cmvideo.cn/202506201638_1750408508110_H169_1080.jpg
-          陕西银龄频道	http://wapx.cmvideo.cn/202508051746_1754371391139_H169_1080.jpg
-          陕西秦腔频道	http://wapx.cmvideo.cn/202508051741_1754370551778_H169_1080.jpg
-          海南广播电视总台新闻频道	http://wapx.cmvideo.cn/202605111901_1778496976621_H169_1080.jpg
-          海南广播电视总台自贸频道	http://wapx.cmvideo.cn/202605111850_1778496543667_H169_1080.jpg
-          海南广播电视总台社会与法频道	http://wapx.cmvideo.cn/202605111613_1778233381118_H169_1080.jpg
-          海南广播电视总台文旅频道	http://wapx.cmvideo.cn/202605111613_1778233272140_H169_1080.jpg
-          海南广播电视总台少儿频道	http://wapx.cmvideo.cn/202605111614_1778232603017_H169_1080.jpg
-          建党105周年巡礼	http://wapx.cmvideo.cn/202606181400_1781762420835_H169_1080.jpg
-          经典香港电影	http://wapx.cmvideo.cn/202508211805_1755769495190_H169_1080.jpg
-          新片放映厅	http://wapx.cmvideo.cn/202405061742_1714988181593_H169_1080.jpg
-          和美乡途轮播台	http://wapx.cmvideo.cn/202504151721_1744708803016_H169_1080.jpg
-          南方影视	http://wapx.cmvideo.cn/202304081513_2206173738_HSJ720H.jpg
-          最强综艺趴	http://wapx.cmvideo.cn/202204010047_5101034202_H169_1080.jpg
-          经典动画大集合	http://wapx.cmvideo.cn/202204010055_5101034205_H169_1080.jpg
-          新动力量创一流	http://wapx.cmvideo.cn/202506060000_1749138932995_H169_1080.jpg
-          赛事最经典	http://wapx.cmvideo.cn/202204010047_5101034296_H169_1080.jpg
-          体坛名栏汇	http://wapx.cmvideo.cn/202204010048_5101034219_H169_1080.jpg
-          24小时城市联赛轮播台	http://wapx.cmvideo.cn/202509241340_1758692374760_H169_1080.jpg
+          上视东方影视	https://aka.doubaocdn.com/s/GG4AJurMAi
+          体育休闲频道	https://aka.doubaocdn.com/s/wgHjeolK6q
+          公共新闻频道	https://aka.doubaocdn.com/s/TirEGKakgh
+          盐城新闻综合	https://aka.doubaocdn.com/s/vSIJ5Vaj9A
+          淮安新闻综合	https://aka.doubaocdn.com/s/dsITUkDAzy
+          溧水新闻综合	https://aka.doubaocdn.com/s/8n58e9Ljqu
+          陕西银龄频道	https://aka.doubaocdn.com/s/pkrdm7umAw
+          陕西秦腔频道	https://aka.doubaocdn.com/s/zzttEgTZuY
+          海南广播电视总台新闻频道	https://aka.doubaocdn.com/s/rI4YPTbVwx
+          海南广播电视总台自贸频道	https://aka.doubaocdn.com/s/AlVbJqN8Om
+          海南广播电视总台社会与法频道	https://aka.doubaocdn.com/s/N1kBW2mgO3
+          海南广播电视总台文旅频道	https://aka.doubaocdn.com/s/qvi7sTktXd
+          海南广播电视总台少儿频道	https://aka.doubaocdn.com/s/wMpVV96spG
+          建党105周年巡礼	https://aka.doubaocdn.com/s/TeNsg2maDq
+          经典香港电影	https://aka.doubaocdn.com/s/UFFqxX5F7G
+          新片放映厅	https://aka.doubaocdn.com/s/RkZc85V9Ol
+          和美乡途轮播台	https://aka.doubaocdn.com/s/Vvqmi2lvzc
+          南方影视	https://aka.doubaocdn.com/s/5p8o8sVG0p
+          最强综艺趴	https://aka.doubaocdn.com/s/omXLUajgsB
+          经典动画大集合	https://aka.doubaocdn.com/s/yVGv4hCHqz
+          新动力量创一流	https://aka.doubaocdn.com/s/fdOVX8uDAL
+          赛事最经典	https://aka.doubaocdn.com/s/KKY0HIIGPs
+          体坛名栏汇	https://aka.doubaocdn.com/s/uIUtjBciqg
+          24小时城市联赛轮播台	https://aka.doubaocdn.com/s/KVGVcl7VOk
           EOF
           python3 - <<'PY'
-          import io, os, urllib.request
-          from PIL import Image
+          import os, urllib.request
           n = 0
           for line in open('items.txt', encoding='utf-8'):
               line = line.strip()
@@ -59,11 +53,10 @@ jobs:
               name, url = line.split('\t')
               req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
               data = urllib.request.urlopen(req, timeout=30).read()
-              im = Image.open(io.BytesIO(data)).convert('RGBA')
-              out = os.path.join('tvlogo', name + '.png')
-              im.save(out, optimize=True)
+              path = os.path.join('tvlogo', name + '.png')
+              open(path, 'wb').write(data)
               n += 1
-              print('saved %s %s %dB' % (out, im.size, os.path.getsize(out)))
+              print('saved %s %dB' % (path, len(data)))
           print('合计 %d 张' % n)
           PY
           git config user.name chshch1
@@ -71,6 +64,6 @@ jobs:
           git checkout -B main
           rm -f items.txt
           git add tvlogo
-          git commit -m "feat: 导入 fy 上游 24 张台标（jpg 转 png）"
+          git commit -m "feat: 导入 fy 上游 24 张台标（入库本地）"
           for i in 1 2 3; do git pull --rebase --autostash -q origin main || true; git push origin HEAD:main && exit 0; sleep 3; done
           exit 1
