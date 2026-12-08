@@ -10,9 +10,9 @@
    同名即同一台，合并没有 id 冲突。ERW / epg.pw 那类数字 id 源不能混拼，混了就串台。
 2) 同一频道整体只取一个源（优先级 112114 > fanmingming > peterhchina），不混合时间轴，
    所以不存在同一时段两条节目，也不需要按 start 做跨源去重。
-3) 频道 id 我们自己定 = 频道名去空格/去后缀/小写（canon）；
-   programme 的 channel 一并改写成 canon，m3u 里的 tvg-id 只要写同一个 canon 就能对上。
-4) 只留 [-12h, +72h] 的节目、desc 截到 80 字，三源原始 26MB 压到几 MB。
+3) 频道 id 我们自己定 = canon(频道名)；programme 的 channel 一并改写成 canon，
+   m3u 里的 tvg-id 只要写同一个 canon 就能对上。
+4) 只留 [-12h, +72h] 的节目、desc 截到 80 字，三源原始 26MB 压到不到 1MB。
 
 用法：
     HEB_TOKEN=xxx python3 tvlogo/build_epg.py        # 从私有库 Heb-Logo 拉三份列表
@@ -53,14 +53,22 @@ DESC_MAX = 80
 
 # ---------------------------------------------------------------- 归一化
 def norm(s):
-    """与 laqu_hb_m3u.py 的 norm 完全一致：去空白、小写、全角括号转半角"""
+    """与 laqu_hb_m3u.py 的 norm 一致：去空白、小写、全角括号转半角"""
     s = re.sub(r"\s+", "", str(s).strip().lower())
     return s.replace("（", "(").replace("）", ")")
 
 
 def canon(s):
-    """频道 id：再剥掉 4K/高清/普清 之类后缀"""
-    return re.sub(CLEAR_SUFFIX + r"$", "", norm(s))
+    """频道 id：去空白与短横/点号，再剥掉 4K/高清/普清 之类后缀
+
+    去短横是必须的：EPG 侧常写 CCTV-13，列表侧写 CCTV13，不去就对不上。
+    CCTV4K 剥完只剩 cctv，会和真叫 CCTV 的台撞，这类保留原样。
+    """
+    s = str(s).strip().lower().replace("（", "(").replace("）", ")")
+    s = re.sub(r"[\s\-_·・.]+|\s", "", s)
+    s = re.sub(r"[\s\-_·・.]+", "", s)
+    t = re.sub(CLEAR_SUFFIX + r"$", "", s)
+    return s if t in ("cctv", "cgtn", "cctv+", "") else t
 
 
 def parse_time(s):
@@ -126,9 +134,9 @@ def parse_epg(data, desc_max):
         if tag == "channel":
             cid = (elem.get("id") or "").strip()
             for d in elem.findall("display-name"):
-                add(norm(d.text or ""), cid)
+                add(canon(d.text or ""), cid)
             if cid and not cid.isdigit():
-                add(norm(cid), cid)
+                add(canon(cid), cid)
         elif tag == "programme":
             cid = (elem.get("channel") or "").strip()
             st = parse_time(elem.get("start"))
@@ -166,9 +174,10 @@ def main():
             if not token:
                 raise SystemExit("读私有库 Heb-Logo 需要 HEB_TOKEN")
             text = fetch(LISTS_REPO + fn, token).decode("utf-8", "replace")
-        for n in list_names(text):
+        names = list_names(text)
+        for n in names:
             want.setdefault(canon(n), n)
-        print("列表 %-7s 频道 %d（累计去重 %d）" % (fn, len(list_names(text)), len(want)))
+        print("列表 %-7s 频道 %4d（累计去重 %d）" % (fn, len(names), len(want)))
     if not want:
         raise SystemExit("三份列表里一个频道都没读到")
 
@@ -235,7 +244,7 @@ def main():
     tb = {}
     for c, _s, _e, _t, _d in rows:
         tb[picked[c]] = tb.get(picked[c], 0) + 1
-    print("产物：%s（明文 %.1f MB → gz %.0f KB）" % (args.out, len(raw.encode("utf-8")) / 1048576.0, sz))
+    print("产物：%s（明文 %.2f MB → gz %.0f KB）" % (args.out, len(raw.encode("utf-8")) / 1048576.0, sz))
     if not rows:
         print("警告：一条节目都没匹配上")
     print("EPGSTATS %d 台 / %d 条 / %.0f KB（%s）"
