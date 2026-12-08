@@ -20,20 +20,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - name: 修正 canon 正则（去掉误加的 $? 锚点）
+      - name: patch canon regex
         run: |
           set -e
-          python3 - <<'PY'
-          import io
-          p = 'tvlogo/build_epg.py'
-          s = io.open(p, encoding='utf-8').read()
-          old = 's = re.sub(r"[\\-_·・.]+$?", "", s)'
-          new = 's = re.sub(r"[\\-_·・.]+", "", s)'
-          assert old in s, 'target line not found'
-          s = s.replace(old, new)
-          io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
-          print('patched')
-          PY
+          python3 -c 'import io; p="tvlogo/build_epg.py"; s=io.open(p,encoding="utf-8").read(); n=s.replace("]+$?", "]+"); assert n!=s, "target not found"; io.open(p,"w",encoding="utf-8",newline="\n").write(n); print("patched")'
+          git status --porcelain -- tvlogo/build_epg.py
           git config user.name chshch1
           git config user.email chshch1@users.noreply.github.com
           if [ -z "$(git status --porcelain -- tvlogo/build_epg.py)" ]; then
@@ -41,19 +32,17 @@ jobs:
             exit 0
           fi
           git add tvlogo/build_epg.py
-          git commit -m "fix: build_epg.py canon 正则去掉误加的 \$? 锚点"
+          git commit -m "fix: build_epg.py canon regex remove stray dollar-question anchor"
           for i in 1 2 3; do git push origin HEAD:main && break; git pull --rebase --autostash || true; sleep 3; done
-      - name: 触发 epg.yml 重建双产物
+      - name: dispatch epg.yml
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set +e
           gh workflow run epg.yml --ref main
           rc=$?
+          echo "gh workflow run exit=$rc"
           if [ $rc != 0 ]; then
-            curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/epg.yml/dispatches" \
-              -d '{"ref":"main"}'
+            curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/epg.yml/dispatches" -d '{"ref":"main"}'
           fi
-          echo "已请求触发 epg.yml"
+          echo dispatched
