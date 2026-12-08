@@ -4,7 +4,7 @@
 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb/fy/cj 三份列表用到的频道。
 
 产物（同目录两份，内容完全一致）：
-    tvlogo/epg.xml.gz   gz 版，体积小（约 27KB），给认 gz 的播放器
+    tvlogo/epg.xml.gz   gz 版，体积小（约 30KB），给认 gz 的播放器
     tvlogo/epg.xml      明文版，体积大（约 0.5MB），给下拉直接当 XML 解、不认 gz 的播放器
 
 设计要点：
@@ -15,6 +15,8 @@
 3) 频道 id 我们自己定 = canon(频道名)；programme 的 channel 一并改写成 canon，
    m3u 里的 tvg-id 只要写同一个 canon 就能对上。
 4) 只留 [-12h, +72h] 的节目、desc 截到 80 字，三源原始 26MB 压到不到 1MB。
+5) 解析用 iterparse，但只在 channel / programme 的结束事件上 clear：子节点（title/desc）
+   的 end 事件早于父节点，在子节点上提前 clear() 会把文字抹掉，写出来就只剩时间没节目名。
 
 用法：
     HEB_TOKEN=xxx python3 tvlogo/build_epg.py        # 从私有库 Heb-Logo 拉三份列表
@@ -26,7 +28,6 @@ import gzip
 import io
 import os
 import re
-import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -126,7 +127,12 @@ def list_names(text):
 
 # ---------------------------------------------------------------- 解析 EPG
 def parse_epg(data, desc_max):
-    """返回 (名字索引 {norm名: 源内id}, 节目 {源内id: [(start, stop, title, desc)]})"""
+    """返回 (名字索引 {norm名: 源内id}, 节目 {源内id: [(start, stop, title, desc)]})
+
+    iterparse 的 end 事件会先到达子节点（title / desc），再到达 programme。
+    旧实现每个 end 都调 elem.clear()，子节点文字被提前抹掉，导致所有 programme
+    只剩 start/stop、title 与 desc 全空。所以只允许在 channel / programme 上 clear。
+    """
     idx, progs = {}, {}
 
     def add(k, v):
@@ -134,14 +140,14 @@ def parse_epg(data, desc_max):
             idx.setdefault(k, v)
 
     for _, elem in ET.iterparse(io.BytesIO(data), events=("end",)):
-        tag = elem.tag
-        if tag == "channel":
+        if elem.tag == "channel":
             cid = (elem.get("id") or "").strip()
             for d in elem.findall("display-name"):
                 add(canon(d.text or ""), cid)
             if cid and not cid.isdigit():
                 add(canon(cid), cid)
-        elif tag == "programme":
+            elem.clear()
+        elif elem.tag == "programme":
             cid = (elem.get("channel") or "").strip()
             st = parse_time(elem.get("start"))
             if cid and st is not None:
@@ -151,7 +157,7 @@ def parse_epg(data, desc_max):
                     (elem.findtext("title") or "").strip(),
                     (elem.findtext("desc") or "").strip()[:desc_max],
                 ))
-        elem.clear()
+            elem.clear()
     return idx, progs
 
 
@@ -220,6 +226,15 @@ def main():
             hit += 1
         per_src[label] = hit
         print("源 %-12s 索引 %5d 台 | 本次补上 %d 台" % (label, len(idx), hit))
+
+    # 2.5) 节目名体检：全空说明解析把文字抹了，宁可不写盘也不能发空壳节目单
+    if rows:
+        no_title = sum(1 for r in rows if not r[3])
+        no_desc = sum(1 for r in rows if not r[4])
+        print("节目名：非空 %d / %d；简介：非空 %d / %d"
+              % (len(rows) - no_title, len(rows), len(rows) - no_desc, len(rows)))
+        if no_title >= len(rows) * 0.9:
+            raise SystemExit("超过 90%% 的节目 title 为空，产物不写盘（先查解析）")
 
     # 3) 输出（gz 与明文同一份字节，只是压缩与不压缩的区别）
     rows.sort(key=lambda r: (r[0], r[1]))
