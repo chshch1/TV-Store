@@ -4,19 +4,19 @@
 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb/fy/cj 三份列表用到的频道。
 
 产物（同目录两份，内容完全一致）：
-    tvlogo/epg.xml.gz   gz 版，体积小（约 30KB），给认 gz 的播放器
-    tvlogo/epg.xml      明文版，体积大（约 0.5MB），给下拉直接当 XML 解、不认 gz 的播放器
+    tvlogo/epg.xml.gz   gz 版，体积小，给认 gz 的播放器
+    tvlogo/epg.xml      明文版，给直接当 XML 解析、不认 gz 的播放器
 
 设计要点：
-1) 这三个源都是"频道名即 id"（<channel id="CCTV1"><display-name>CCTV1</display-name>），
-   同名即同一台，合并没有 id 冲突。ERW / epg.pw 那类数字 id 源不能混拼，混了就串台。
-2) 同一频道整体只取一个源（优先级 112114 > fanmingming > peterhchina），不混合时间轴，
-   所以不存在同一时段两条节目，也不需要按 start 做跨源去重。
-3) 频道 id 我们自己定 = canon(频道名)；programme 的 channel 一并改写成 canon，
-   m3u 里的 tvg-id 只要写同一个 canon 就能对上。
-4) 只留 [-12h, +72h] 的节目、desc 截到 80 字，三源原始 26MB 压到不到 1MB。
-5) 解析用 iterparse，但只在 channel / programme 的结束事件上 clear：子节点（title/desc）
-   的 end 事件早于父节点，在子节点上提前 clear() 会把文字抹掉，写出来就只剩时间没节目名。
+1) 这三个源都是"频道名即 id"，同名即同一台，合并没有 id 冲突。ERW / epg.pw 那类数字 id
+   源不能混拼，混了就串台。
+2) 同一频道整体只取一个源（112114 > fanmingming > peterhchina），不混合时间轴。
+3) 频道 id 自己定 = canon(频道名)，programme 的 channel 一并改写，m3u 的 tvg-id 以此为准。
+4) 只留 [-12h, +72h] 的节目，desc 截 80 字。
+5) 解析用 iterparse，只在 channel / programme 的结束事件上 clear：子节点（title/desc）的
+   end 事件早于父节点，在子节点上提前 clear() 会把文字抹掉，写出来就只剩时间没节目名。
+6) 简介去样板：源头（fanmingming）经常把所有节目塞同一句“欢迎使用”，
+   同一句话重复出现的直接不写，宁可不显示简介也不污染节目单。
 
 用法：
     HEB_TOKEN=xxx python3 tvlogo/build_epg.py        # 从私有库 Heb-Logo 拉三份列表
@@ -24,6 +24,7 @@
     python3 tvlogo/build_epg.py --no-plain           # 只出 gz，不出明文
 """
 import argparse
+import collections
 import gzip
 import io
 import os
@@ -40,7 +41,7 @@ OUT_PLAIN = os.path.join(HERE, "epg.xml")
 LISTS_REPO = "https://raw.githubusercontent.com/chshch1/Heb-Logo/main/"
 LIST_NAMES = ("hb.m3u", "fy.m3u", "cj.m3u")
 
-# 优先级从高到低：命中即定，后面的源只补前面的缺口
+# 优先级从高到低��命中即定，后面的源只补前面的缺口
 SOURCES = (
     ("112114", "https://raw.githubusercontent.com/taksssss/tv/main/epg/112114.xml.gz"),
     ("fanmingming", "https://raw.githubusercontent.com/fanmingming/live/main/e.xml"),
@@ -54,6 +55,10 @@ CST = timezone(timedelta(hours=8))
 WIN_BACK = timedelta(hours=12)
 WIN_AHEAD = timedelta(hours=72)
 DESC_MAX = 80
+
+# 简介样板：这些句子（或同一句重复几十次）对观看无意义，直接不写
+PLACEHOLDER_DESC = {"欢迎使用", "欢迎使用本节目单", "暂无简介", "无简介", "暂无节目简介", ""}
+DESC_SAME_MAX = 50      # 同一句 desc 出现到这个次数就当成样板
 
 
 # ---------------------------------------------------------------- 归一化
@@ -230,13 +235,23 @@ def main():
     # 2.5) 节目名体检：全空说明解析把文字抹了，宁可不写盘也不能发空壳节目单
     if rows:
         no_title = sum(1 for r in rows if not r[3])
-        no_desc = sum(1 for r in rows if not r[4])
-        print("节目名：非空 %d / %d；简介：非空 %d / %d"
-              % (len(rows) - no_title, len(rows), len(rows) - no_desc, len(rows)))
+        print("节目名：非空 %d / %d" % (len(rows) - no_title, len(rows)))
         if no_title >= len(rows) * 0.9:
             raise SystemExit("超过 90%% 的节目 title 为空，产物不写盘（先查解析）")
 
-    # 3) 输出（gz 与明文同一份字节，只是压缩与不压缩的区别）
+    # 3) 简介去样板（同一句重复出现的直接省略）
+    freq = collections.Counter(r[4] for r in rows if r[4])
+    kept_desc = {d for d, n in freq.items()
+                 if d not in PLACEHOLDER_DESC and n < DESC_SAME_MAX}
+    dropped_desc = len(rows) - sum(1 for r in rows if r[4] in kept_desc)
+    if freq:
+        print("简介：源里 %d 条，保留 %d 条，剔除 %d 条（样板句：%s）"
+              % (sum(freq.values()), sum(n for d, n in freq.items() if d in kept_desc),
+                 sum(n for d, n in freq.items() if d not in kept_desc),
+                 "；".join("%s×%d" % (d[:12], n) for d, n in freq.most_common(3) if d not in kept_desc)
+                 or "无"))
+
+    # 4) 输出（gz 与明文同一份字节，只是压缩与不压缩的区别）
     rows.sort(key=lambda r: (r[0], r[1]))
     buf = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<tv generator-info-name="Heb-Logo EPG merge">']
@@ -248,7 +263,7 @@ def main():
         if sp:
             attr += ' stop="%s"' % tfmt(sp)
         body = "    <title>%s</title>" % escape(ti)
-        if de:
+        if de in kept_desc:
             body += "<desc>%s</desc>" % escape(de)
         buf.append('  <programme channel=%s%s>%s</programme>' % (quoteattr(c), attr, body))
     buf.append('</tv>')
