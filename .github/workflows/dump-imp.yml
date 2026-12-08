@@ -1,0 +1,55 @@
+name: dump imp
+# 一次性：把最近一次 import upstream icons 的日志写进 imp.txt，读完即删。
+on:
+  push:
+    paths:
+      - '.github/workflows/dump-imp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: 抓日志
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import io, json, os, re, urllib.request, zipfile
+          H = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}
+          R = json.loads(urllib.request.urlopen(urllib.request.Request(
+              "https://api.github.com/repos/chshch1/TV-Store/actions/runs?per_page=10", headers=H), timeout=30).read())
+          out = []
+          for r in R["workflow_runs"]:
+              if r["name"] == "import upstream icons":
+                  out.append("run %s status=%s concl=%s" % (r["id"], r["status"], r["conclusion"]))
+                  try:
+                      z = urllib.request.urlopen(urllib.request.Request(
+                          "https://api.github.com/repos/chshch1/TV-Store/actions/runs/%d/logs" % r["id"], headers=H), timeout=60).read()
+                      zf = zipfile.ZipFile(io.BytesIO(z))
+                      for n in zf.namelist():
+                          body = re.sub(r"\x1b\[[0-9;]*m", "", zf.read(n).decode("utf-8", "replace"))
+                          for line in body.splitlines():
+                              msg = line[30:].rstrip()
+                              if msg and not msg.startswith("##[group]"):
+                                  out.append(msg)
+                  except Exception as e:
+                      out.append("log err: " + str(e)[:60])
+                  break
+          open("imp.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          PY
+          tail -n 120 imp.txt || true
+      - name: 提交
+        run: |
+          git config user.name chshch1
+          git config user.email 46697551+chshch1@users.noreply.github.com
+          git checkout -B main
+          git add imp.txt
+          git commit -m "chore: 临时拓 import 日志" || exit 0
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
