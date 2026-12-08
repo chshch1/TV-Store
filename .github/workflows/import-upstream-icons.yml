@@ -1,0 +1,32 @@
+name: import upstream icons
+# 一次性：把 fy 上游的 24 张 jpg 台标下载并转成 PNG，入库 tvlogo/，读后即删。
+on:
+  push:
+    paths:
+      - '.github/workflows/import-upstream-icons.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - name: 安装 Pillow
+        run: pip3 install --quiet pillow
+      - name: 下载并转档
+        run: |
+          python3 - <<'PY'
+          import io, os, urllib.request
+          from PIL import Image
+          BASE = "http://wapx.cmvideo.cn/"
+          ITEMS = [
+              ("\u4e0a\u89c6\u4e1d\u65b1\u6f14\u5fф\u89c6", "202105271333_5100001715_2_HSJ720H.jpg"),
+          ]
+          PY
