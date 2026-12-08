@@ -153,9 +153,7 @@
   <channel id="金鹰纪实"><display-name>金鹰纪实</display-name></channel>
   <channel id="陕西卫视"><display-name>陕西卫视</display-name></channel>
   <channel id="青海卫视"><display-name>青海卫视</display-name></channel>
-  <channel id="高尔夫网球"><display-name>高尔夫网球</display-name></channel>
   <channel id="黑龙江卫视"><display-name>黑龙江卫视</display-name></channel>
-  <programme channel="cctv1" start="20261208045200 +0800" stop="20261208052700 +0800">    <title>新闻联播</title></programme>
   <programme channel="cctv1" start="20261208052700 +0800" stop="20261208055900 +0800">    <title>自然中国：探秘长白山-奇妙之水</title></programme>
   <programme channel="cctv1" start="20261208055900 +0800" stop="20261208060000 +0800">    <title>中华人民共和国国歌</title></programme>
   <programme channel="cctv1" start="20261208060000 +0800" stop="20261208070000 +0800">    <title>朝闻天下</title></programme>
@@ -406,7 +404,6 @@
   <programme channel="cctv12社会与法" start="20261208222300 +0800" stop="20261208231100 +0800">    <title>2026社会与法电视剧精选-刑警的日子-5/25</title></programme>
   <programme channel="cctv12社会与法" start="20261208231100 +0800" stop="20261208235900 +0800">    <title>2026社会与法电视剧精选-刑警的日子-6/25</title></programme>
   <programme channel="cctv12社会与法" start="20261208235900 +0800" stop="20261208235900 +0800">    <title>2026社会与法电视剧精选-刑警的日子-7/25</title></programme>
-  <programme channel="cctv13" start="20261208043300 +0800" stop="20261208050000 +0800">    <title>新闻1+1</title></programme>
   <programme channel="cctv13" start="20261208050000 +0800" stop="20261208051800 +0800">    <title>新闻直播间</title></programme>
   <programme channel="cctv13" start="20261208051800 +0800" stop="20261208053400 +0800">    <title>焦点访谈</title></programme>
   <programme channel="cctv13" start="20261208053400 +0800" stop="20261208060000 +0800">    <title>法治在线</title></programme>
@@ -431,7 +428,6 @@
   <programme channel="cctv13" start="20261208220000 +0800" stop="20261208223000 +0800">    <title>国际时讯</title></programme>
   <programme channel="cctv13" start="20261208223000 +0800" stop="20261208230000 +0800">    <title>环球视线</title></programme>
   <programme channel="cctv13" start="20261208230000 +0800" stop="20261208235900 +0800">    <title>24小时</title></programme>
-  <programme channel="cctv13新闻" start="20261208043300 +0800" stop="20261208050000 +0800">    <title>新闻1+1</title></programme>
   <programme channel="cctv13新闻" start="20261208050000 +0800" stop="20261208051800 +0800">    <title>新闻直播间</title></programme>
   <programme channel="cctv13新闻" start="20261208051800 +0800" stop="20261208053400 +0800">    <title>焦点访谈</title></programme>
   <programme channel="cctv13新闻" start="20261208053400 +0800" stop="20261208060000 +0800">    <title>法治在线</title></programme>
@@ -611,7 +607,6 @@
   <programme channel="cctv17农业农村" start="20261208223900 +0800" stop="20261208230500 +0800">    <title>谁知盘中餐-2026-173</title></programme>
   <programme channel="cctv17农业农村" start="20261208230500 +0800" stop="20261208233400 +0800">    <title>三农群英汇-2026-383</title></programme>
   <programme channel="cctv17农业农村" start="20261208233400 +0800" stop="20261208235900 +0800">    <title>共富经-2026-156</title></programme>
-  <programme channel="cctv1综合" start="20261208045200 +0800" stop="20261208052700 +0800">    <title>新闻联播</title></programme>
   <programme channel="cctv1综合" start="20261208052700 +0800" stop="20261208055900 +0800">    <title>自然中国：探秘长白山-奇妙之水</title></programme>
   <programme channel="cctv1综合" start="20261208055900 +0800" stop="20261208060000 +0800">    <title>中华人民共和国国歌</title></programme>
   <programme channel="cctv1综合" start="20261208060000 +0800" stop="20261208070000 +0800">    <title>朝闻天下</title></programme>
@@ -708,7 +703,6 @@
   <programme channel="cctv1综合" start="20261210120000 +0800" stop="20261210123500 +0800">    <title>新闻30分</title></programme>
   <programme channel="cctv1综合" start="20261210123500 +0800" stop="20261210130800 +0800">    <title>今日说法</title></programme>
   <programme channel="cctv1综合" start="20261210130800 +0800" stop="20261210135600 +0800">    <title>重器(25)</title></programme>
-  <programme channel="cctv2" start="20261208043200 +0800" stop="20261208050100 +0800">    <title>回家吃饭-2026-247</title></programme>
   <programme channel="cctv2" start="20261208050100 +0800" stop="20261208053100 +0800">    <title>消费新主张</title></programme>
   <programme channel="cctv2" start="20261208053100 +0800" stop="20261208055900 +0800">    <title>解码财经-2026-12-7</title></programme>
   <programme channel="cctv2" start="20261208055900 +0800" stop="20261208070000 +0800">    <title>经济信息联播</title></programme>
@@ -740,7 +734,6 @@
   <programme channel="cctv2" start="20261208220100 +0800" stop="20261208225600 +0800">    <title>平陆运河1-49分版</title></programme>
   <programme channel="cctv2" start="20261208225600 +0800" stop="20261208234300 +0800">    <title>中国经济大讲堂-2026-47</title></programme>
   <programme channel="cctv2" start="20261208234300 +0800" stop="20261208235900 +0800">    <title>职场健康课-2026-54</title></programme>
-  <programme channel="cctv2财经" start="20261208043200 +0800" stop="20261208050100 +0800">    <title>回家吃饭-2026-247</title></programme>
   <programme channel="cctv2财经" start="20261208050100 +0800" stop="20261208053100 +0800">    <title>消费新主张</title></programme>
   <programme channel="cctv2财经" start="20261208053100 +0800" stop="20261208055900 +0800">    <title>解码财经-2026-12-7</title></programme>
   <programme channel="cctv2财经" start="20261208055900 +0800" stop="20261208070000 +0800">    <title>经济信息联播</title></programme>
@@ -772,7 +765,6 @@
   <programme channel="cctv2财经" start="20261208220100 +0800" stop="20261208225600 +0800">    <title>平陆运河1-49分版</title></programme>
   <programme channel="cctv2财经" start="20261208225600 +0800" stop="20261208234300 +0800">    <title>中国经济大讲堂-2026-47</title></programme>
   <programme channel="cctv2财经" start="20261208234300 +0800" stop="20261208235900 +0800">    <title>职场健康课-2026-54</title></programme>
-  <programme channel="cctv3" start="20261208044800 +0800" stop="20261208061800 +0800">    <title>笑有新生2026-1</title></programme>
   <programme channel="cctv3" start="20261208061800 +0800" stop="20261208062300 +0800">    <title>综艺喜乐汇-2026-1031 锦鲤</title></programme>
   <programme channel="cctv3" start="20261208062300 +0800" stop="20261208065900 +0800">    <title>综艺喜乐汇-2026-1087 锦绣神州 歌曲集锦 1</title></programme>
   <programme channel="cctv3" start="20261208065900 +0800" stop="20261208072100 +0800">    <title>文化十分-2026-245</title></programme>
@@ -791,7 +783,6 @@
   <programme channel="cctv3" start="20261208222900 +0800" stop="20261208230500 +0800">    <title>综艺喜乐汇-2026-1378 多彩少年 5</title></programme>
   <programme channel="cctv3" start="20261208230500 +0800" stop="20261208235100 +0800">    <title>综艺喜乐汇-2026-1306 藏海传 5/40</title></programme>
   <programme channel="cctv3" start="20261208235100 +0800" stop="20261208235900 +0800">    <title>综艺喜乐汇-2026-1307 藏海传 6/40</title></programme>
-  <programme channel="cctv3综艺" start="20261208044800 +0800" stop="20261208061800 +0800">    <title>笑有新生2026-1</title></programme>
   <programme channel="cctv3综艺" start="20261208061800 +0800" stop="20261208062300 +0800">    <title>综艺喜乐汇-2026-1031 锦鲤</title></programme>
   <programme channel="cctv3综艺" start="20261208062300 +0800" stop="20261208065900 +0800">    <title>综艺喜乐汇-2026-1087 锦绣神州 歌曲集锦 1</title></programme>
   <programme channel="cctv3综艺" start="20261208065900 +0800" stop="20261208072100 +0800">    <title>文化十分-2026-245</title></programme>
@@ -1061,7 +1052,6 @@
   <programme channel="cctv5体育" start="20261208213000 +0800" stop="20261208223500 +0800">    <title>体育世界</title></programme>
   <programme channel="cctv5体育" start="20261208223500 +0800" stop="20261208230500 +0800">    <title>2026/2027法国足球甲级联赛-第13轮集锦（4K）</title></programme>
   <programme channel="cctv5体育" start="20261208230500 +0800" stop="20261208235900 +0800">    <title>实况录像-2026年世界泳联短池游泳锦标赛 1</title></programme>
-  <programme channel="cctv6" start="20261208043300 +0800" stop="20261208060400 +0800">    <title>民警老周的12小时</title></programme>
   <programme channel="cctv6" start="20261208060400 +0800" stop="20261208064200 +0800">    <title>我和我的父辈：乘风</title></programme>
   <programme channel="cctv6" start="20261208064200 +0800" stop="20261208082100 +0800">    <title>双人床条约</title></programme>
   <programme channel="cctv6" start="20261208082100 +0800" stop="20261208100600 +0800">    <title>恶战</title></programme>
@@ -1077,7 +1067,6 @@
   <programme channel="cctv6" start="20261208222300 +0800" stop="20261208230000 +0800">    <title>纳瓦隆大炮（上）</title></programme>
   <programme channel="cctv6" start="20261208230000 +0800" stop="20261208230100 +0800">    <title>中国体育彩票阳光开奖2026-12-08</title></programme>
   <programme channel="cctv6" start="20261208230100 +0800" stop="20261208235900 +0800">    <title>纳瓦隆大炮（下）</title></programme>
-  <programme channel="cctv6电影" start="20261208043300 +0800" stop="20261208060400 +0800">    <title>民警老周的12小时</title></programme>
   <programme channel="cctv6电影" start="20261208060400 +0800" stop="20261208064200 +0800">    <title>我和我的父辈：乘风</title></programme>
   <programme channel="cctv6电影" start="20261208064200 +0800" stop="20261208082100 +0800">    <title>双人床条约</title></programme>
   <programme channel="cctv6电影" start="20261208082100 +0800" stop="20261208100600 +0800">    <title>恶战</title></programme>
@@ -1159,8 +1148,6 @@
   <programme channel="cctv7国防军事" start="20261208215200 +0800" stop="20261208224300 +0800">    <title>伟大的长征-（高清文件重播版）-第47集</title></programme>
   <programme channel="cctv7国防军事" start="20261208224300 +0800" stop="20261208233500 +0800">    <title>伟大的长征-（高清文件重播版）-第48集</title></programme>
   <programme channel="cctv7国防军事" start="20261208233500 +0800" stop="20261208235900 +0800">    <title>军事纪实-2026-244</title></programme>
-  <programme channel="cctv8" start="20261208044100 +0800" stop="20261208044400 +0800">    <title>插花-2022-4</title></programme>
-  <programme channel="cctv8" start="20261208044400 +0800" stop="20261208053000 +0800">    <title>妈妈在等你第33集</title></programme>
   <programme channel="cctv8" start="20261208053000 +0800" stop="20261208061600 +0800">    <title>妈妈在等你第34集</title></programme>
   <programme channel="cctv8" start="20261208061600 +0800" stop="20261208070400 +0800">    <title>妈妈在等你第35集</title></programme>
   <programme channel="cctv8" start="20261208070400 +0800" stop="20261208075100 +0800">    <title>妈妈在等你第36集</title></programme>
@@ -1191,9 +1178,6 @@
   <programme channel="cctv8" start="20261208222500 +0800" stop="20261208222700 +0800">    <title>本集提要-主角-第13集</title></programme>
   <programme channel="cctv8" start="20261208222700 +0800" stop="20261208231700 +0800">    <title>主角第13集</title></programme>
   <programme channel="cctv8" start="20261208231700 +0800" stop="20261208235900 +0800">    <title>主角第14集</title></programme>
-  <programme channel="cctv8k" start="20261208044100 +0800" stop="20261208044200 +0800">    <title>插花</title></programme>
-  <programme channel="cctv8k" start="20261208044200 +0800" stop="20261208044400 +0800">    <title>中华人民共和国国歌</title></programme>
-  <programme channel="cctv8k" start="20261208044400 +0800" stop="20261208053000 +0800">    <title>妈妈在等你(33)</title></programme>
   <programme channel="cctv8k" start="20261208053000 +0800" stop="20261208061600 +0800">    <title>妈妈在等你(34)</title></programme>
   <programme channel="cctv8k" start="20261208061600 +0800" stop="20261208070400 +0800">    <title>妈妈在等你(35)</title></programme>
   <programme channel="cctv8k" start="20261208070400 +0800" stop="20261208075100 +0800">    <title>妈妈在等你(36)</title></programme>
@@ -1274,8 +1258,6 @@
   <programme channel="cctv8k" start="20261210113700 +0800" stop="20261210122300 +0800">    <title>铁道风云(7)</title></programme>
   <programme channel="cctv8k" start="20261210122300 +0800" stop="20261210123900 +0800">    <title>星推荐</title></programme>
   <programme channel="cctv8k" start="20261210132900 +0800" stop="20261210133400 +0800">    <title>插花</title></programme>
-  <programme channel="cctv8电视剧" start="20261208044100 +0800" stop="20261208044400 +0800">    <title>插花-2022-4</title></programme>
-  <programme channel="cctv8电视剧" start="20261208044400 +0800" stop="20261208053000 +0800">    <title>妈妈在等你第33集</title></programme>
   <programme channel="cctv8电视剧" start="20261208053000 +0800" stop="20261208061600 +0800">    <title>妈妈在等你第34集</title></programme>
   <programme channel="cctv8电视剧" start="20261208061600 +0800" stop="20261208070400 +0800">    <title>妈妈在等你第35集</title></programme>
   <programme channel="cctv8电视剧" start="20261208070400 +0800" stop="20261208075100 +0800">    <title>妈妈在等你第36集</title></programme>
@@ -1306,7 +1288,6 @@
   <programme channel="cctv8电视剧" start="20261208222500 +0800" stop="20261208222700 +0800">    <title>本集提要-主角-第13集</title></programme>
   <programme channel="cctv8电视剧" start="20261208222700 +0800" stop="20261208231700 +0800">    <title>主角第13集</title></programme>
   <programme channel="cctv8电视剧" start="20261208231700 +0800" stop="20261208235900 +0800">    <title>主角第14集</title></programme>
-  <programme channel="cctv9" start="20261208044600 +0800" stop="20261208054600 +0800">    <title>故事中国2026-299</title></programme>
   <programme channel="cctv9" start="20261208054600 +0800" stop="20261208064700 +0800">    <title>全景自然2026-341</title></programme>
   <programme channel="cctv9" start="20261208064700 +0800" stop="20261208074300 +0800">    <title>魅力万象2026-341</title></programme>
   <programme channel="cctv9" start="20261208074300 +0800" stop="20261208075900 +0800">    <title>9视频2026-341</title></programme>
@@ -1328,7 +1309,6 @@
   <programme channel="cctv9" start="20261208220400 +0800" stop="20261208230600 +0800">    <title>故事中国2026-300</title></programme>
   <programme channel="cctv9" start="20261208230600 +0800" stop="20261208232700 +0800">    <title>9视频2026-342</title></programme>
   <programme channel="cctv9" start="20261208232700 +0800" stop="20261208235900 +0800">    <title>寰宇视野2026-346</title></programme>
-  <programme channel="cctv9纪录" start="20261208044600 +0800" stop="20261208054600 +0800">    <title>故事中国2026-299</title></programme>
   <programme channel="cctv9纪录" start="20261208054600 +0800" stop="20261208064700 +0800">    <title>全景自然2026-341</title></programme>
   <programme channel="cctv9纪录" start="20261208064700 +0800" stop="20261208074300 +0800">    <title>魅力万象2026-341</title></programme>
   <programme channel="cctv9纪录" start="20261208074300 +0800" stop="20261208075900 +0800">    <title>9视频2026-341</title></programme>
@@ -1350,7 +1330,6 @@
   <programme channel="cctv9纪录" start="20261208220400 +0800" stop="20261208230600 +0800">    <title>故事中国2026-300</title></programme>
   <programme channel="cctv9纪录" start="20261208230600 +0800" stop="20261208232700 +0800">    <title>9视频2026-342</title></programme>
   <programme channel="cctv9纪录" start="20261208232700 +0800" stop="20261208235900 +0800">    <title>寰宇视野2026-346</title></programme>
-  <programme channel="cetv1" start="20261208045000 +0800" stop="20261208045400 +0800">    <title>导视</title></programme>
   <programme channel="cetv1" start="20261208045400 +0800" stop="20261208050000 +0800">    <title>国宝时刻(3)蛋壳黑陶高柄杯</title></programme>
   <programme channel="cetv1" start="20261208050000 +0800" stop="20261208052000 +0800">    <title>长安书院(4)</title></programme>
   <programme channel="cetv1" start="20261208052000 +0800" stop="20261208053000 +0800">    <title>导视</title></programme>
@@ -1487,7 +1466,6 @@
   <programme channel="cetv1" start="20261209232000 +0800" stop="20261209232500 +0800">    <title>导视</title></programme>
   <programme channel="cetv1" start="20261209232500 +0800" stop="20261209235500 +0800">    <title>冠军说-从赛场到职场Ⅲ(3)</title></programme>
   <programme channel="cetv1" start="20261209235500 +0800" stop="20261210000000 +0800">    <title>导视</title></programme>
-  <programme channel="cetv2" start="20261208044000 +0800" stop="20261208053000 +0800">    <title>纪录中国</title></programme>
   <programme channel="cetv2" start="20261208053000 +0800" stop="20261208060100 +0800">    <title>一堂好课</title></programme>
   <programme channel="cetv2" start="20261208060100 +0800" stop="20261208063500 +0800">    <title>发现·中国</title></programme>
   <programme channel="cetv2" start="20261208063500 +0800" stop="20261208065500 +0800">    <title>课本中的古诗文</title></programme>
@@ -1620,7 +1598,6 @@
   <programme channel="cetv2" start="20261210130000 +0800" stop="20261210132000 +0800">    <title>四年级科学:水的结冰</title></programme>
   <programme channel="cetv2" start="20261210132000 +0800" stop="20261210133000 +0800">    <title>课间休息</title></programme>
   <programme channel="cetv2" start="20261210133000 +0800" stop="20261210135000 +0800">    <title>五年级数学人教版</title></programme>
-  <programme channel="cgtn俄语" start="20261208044500 +0800" stop="20261208053000 +0800">    <title>放映厅(俄)-红石榴餐厅(俄)-2/20</title></programme>
   <programme channel="cgtn俄语" start="20261208053000 +0800" stop="20261208060000 +0800">    <title>生财有道(俄)-2026-341</title></programme>
   <programme channel="cgtn俄语" start="20261208060000 +0800" stop="20261208063000 +0800">    <title>纪录片(俄)-2026-681</title></programme>
   <programme channel="cgtn俄语" start="20261208063000 +0800" stop="20261208070000 +0800">    <title>纪录片(俄)-2026-682</title></programme>
@@ -1911,7 +1888,6 @@
   <programme channel="chc动作电影" start="20261208184000 +0800" stop="20261208203000 +0800">    <title>雷神</title></programme>
   <programme channel="chc动作电影" start="20261208203000 +0800" stop="20261208215500 +0800">    <title>陈漫远奔袭会宁</title></programme>
   <programme channel="chc动作电影" start="20261208215500 +0800" stop="20261208235900 +0800">    <title>珍珠港</title></programme>
-  <programme channel="chc家庭影院" start="20261208045000 +0800" stop="20261208062500 +0800">    <title>功夫</title></programme>
   <programme channel="chc家庭影院" start="20261208062500 +0800" stop="20261208080000 +0800">    <title>我要你好好的</title></programme>
   <programme channel="chc家庭影院" start="20261208080000 +0800" stop="20261208094000 +0800">    <title>鹦鹉杀</title></programme>
   <programme channel="chc家庭影院" start="20261208094000 +0800" stop="20261208113500 +0800">    <title>苏捷斯卡战役</title></programme>
@@ -2019,7 +1995,6 @@
   <programme channel="上视东方影视" start="20261208230000 +0800" stop="20261208233700 +0800">    <title>46集连续剧：不可能完成的任务（1）</title></programme>
   <programme channel="上视东方影视" start="20261208233700 +0800" stop="20261208235300 +0800">    <title>46集连续剧：不可能完成的任务（2）</title></programme>
   <programme channel="上视东方影视" start="20261208235300 +0800" stop="20261208235900 +0800">    <title>46集连续剧：不可能完成的任务（3）</title></programme>
-  <programme channel="东南卫视" start="20261208043100 +0800" stop="20261208052100 +0800">    <title>一场遇见爱情的旅行</title></programme>
   <programme channel="东南卫视" start="20261208052100 +0800" stop="20261208060200 +0800">    <title>夜间剧场</title></programme>
   <programme channel="东南卫视" start="20261208060200 +0800" stop="20261208065500 +0800">    <title>夜间剧场</title></programme>
   <programme channel="东南卫视" start="20261208065500 +0800" stop="20261208070000 +0800">    <title>东南早间天气预报</title></programme>
@@ -2046,7 +2021,6 @@
   <programme channel="东南卫视" start="20261208212000 +0800" stop="20261208220600 +0800">    <title>地球之极·侣行</title></programme>
   <programme channel="东南卫视" start="20261208220600 +0800" stop="20261208230000 +0800">    <title>海峡新干线</title></programme>
   <programme channel="东南卫视" start="20261208230000 +0800" stop="20261208235900 +0800">    <title>东南晚报</title></programme>
-  <programme channel="东方卫视" start="20261208044500 +0800" stop="20261208052900 +0800">    <title>电视连续剧：《倚天屠龙记》（35）</title></programme>
   <programme channel="东方卫视" start="20261208052900 +0800" stop="20261208061100 +0800">    <title>电视连续剧：《倚天屠龙记》（36）</title></programme>
   <programme channel="东方卫视" start="20261208061100 +0800" stop="20261208065400 +0800">    <title>电视连续剧：《倚天屠龙记》（37）</title></programme>
   <programme channel="东方卫视" start="20261208065400 +0800" stop="20261208070000 +0800">    <title>探宝上博　因AI而生　第二季（1）头面</title></programme>
@@ -2230,7 +2204,6 @@
   <programme channel="东方财经" start="20261210124500 +0800" stop="20261210125600 +0800">    <title>科创先行者</title></programme>
   <programme channel="东方财经" start="20261210125600 +0800" stop="20261210130000 +0800">    <title>科创之光文明同行</title></programme>
   <programme channel="东方财经" start="20261210130000 +0800" stop="20261210150000 +0800">    <title>市场零距离</title></programme>
-  <programme channel="中华特产" start="20261208044000 +0800" stop="20261208052500 +0800">    <title>倾国倾城</title></programme>
   <programme channel="中华特产" start="20261208052500 +0800" stop="20261208055500 +0800">    <title>走进原产地</title></programme>
   <programme channel="中华特产" start="20261208055500 +0800" stop="20261208061000 +0800">    <title>风物东方</title></programme>
   <programme channel="中华特产" start="20261208061000 +0800" stop="20261208064000 +0800">    <title>造物志</title></programme>
@@ -2387,8 +2360,6 @@
   <programme channel="中国交通" start="20261210125000 +0800" stop="20261210131000 +0800">    <title>微观天下</title></programme>
   <programme channel="中国交通" start="20261210131000 +0800" stop="20261210133000 +0800">    <title>交警直播</title></programme>
   <programme channel="中国交通" start="20261210133000 +0800" stop="20261210143000 +0800">    <title>中国交通资讯</title></programme>
-  <programme channel="乐游" start="20261208044000 +0800" stop="20261208045000 +0800">    <title>盛世芳华(22)</title></programme>
-  <programme channel="乐游" start="20261208045000 +0800" stop="20261208051600 +0800">    <title>意大利梦(1):托斯卡纳</title></programme>
   <programme channel="乐游" start="20261208051600 +0800" stop="20261208054200 +0800">    <title>冀味儿2(11):面面俱到</title></programme>
   <programme channel="乐游" start="20261208054200 +0800" stop="20261208061200 +0800">    <title>原味记忆:滇南古城的街巷佳肴</title></programme>
   <programme channel="乐游" start="20261208061200 +0800" stop="20261208061400 +0800">    <title>一碗人间烟火(44):红烧小龙虾</title></programme>
@@ -2533,7 +2504,6 @@
   <programme channel="书画频道" start="20261209230000 +0800" stop="20261209233000 +0800">    <title>美术新闻</title></programme>
   <programme channel="书画频道" start="20261209233000 +0800" stop="20261209233500 +0800">    <title>开播二十周年绘画名家作品展播</title></programme>
   <programme channel="书画频道" start="20261209233500 +0800" stop="20261210000000 +0800">    <title>名家临碑帖:李胜洪-兰亭序(10)</title></programme>
-  <programme channel="云南卫视" start="20261208044600 +0800" stop="20261208053700 +0800">    <title>炫梦剧场</title></programme>
   <programme channel="云南卫视" start="20261208053700 +0800" stop="20261208070000 +0800">    <title>炫梦剧场</title></programme>
   <programme channel="云南卫视" start="20261208070000 +0800" stop="20261208070100 +0800">    <title>中华人民共和国国歌</title></programme>
   <programme channel="云南卫视" start="20261208070100 +0800" stop="20261208080000 +0800">    <title>云南新闻联播</title></programme>
@@ -3019,7 +2989,6 @@
   <programme channel="北京影视" start="20261208214400 +0800" stop="20261208222400 +0800">    <title>黄金剧场</title></programme>
   <programme channel="北京影视" start="20261208222400 +0800" stop="20261208223300 +0800">    <title>电影时间先导篇</title></programme>
   <programme channel="北京影视" start="20261208223300 +0800" stop="20261208235900 +0800">    <title>电影</title></programme>
-  <programme channel="北京文艺" start="20261208043800 +0800" stop="20261208050800 +0800">    <title>重播:电视先锋榜</title></programme>
   <programme channel="北京文艺" start="20261208050800 +0800" stop="20261208060000 +0800">    <title>重播:笑动欢乐秀</title></programme>
   <programme channel="北京文艺" start="20261208060000 +0800" stop="20261208065500 +0800">    <title>重播:笑动剧场</title></programme>
   <programme channel="北京文艺" start="20261208065500 +0800" stop="20261208070000 +0800">    <title>重播:百姓文化录</title></programme>
@@ -3224,8 +3193,6 @@
   <programme channel="南通新闻综合" start="20261208213000 +0800" stop="20261208220000 +0800">    <title>媒体大放送</title></programme>
   <programme channel="南通新闻综合" start="20261208220000 +0800" stop="20261208223500 +0800">    <title>明星大乐透</title></programme>
   <programme channel="南通新闻综合" start="20261208223500 +0800" stop="20261208235900 +0800">    <title>星光剧场</title></programme>
-  <programme channel="卡酷少儿" start="20261208043200 +0800" stop="20261208045200 +0800">    <title>熊出没之小小世界(1)</title></programme>
-  <programme channel="卡酷少儿" start="20261208045200 +0800" stop="20261208051200 +0800">    <title>熊出没之小小世界(2)</title></programme>
   <programme channel="卡酷少儿" start="20261208051200 +0800" stop="20261208053600 +0800">    <title>熊出没之小小世界(3)</title></programme>
   <programme channel="卡酷少儿" start="20261208053600 +0800" stop="20261208060000 +0800">    <title>熊出没之小小世界(4)</title></programme>
   <programme channel="卡酷少儿" start="20261208060000 +0800" stop="20261208062000 +0800">    <title>霸王龙雷奇2(2)</title></programme>
@@ -3278,7 +3245,6 @@
   <programme channel="卡酷少儿" start="20261208223200 +0800" stop="20261208225300 +0800">    <title>海尔兄弟20周年纪念版(3)</title></programme>
   <programme channel="卡酷少儿" start="20261208225300 +0800" stop="20261208231700 +0800">    <title>海尔兄弟20周年纪念版(4)</title></programme>
   <programme channel="卡酷少儿" start="20261208231700 +0800" stop="20261208235900 +0800">    <title>阿凡提的故事(2)</title></programme>
-  <programme channel="卫生健康" start="20261208044000 +0800" stop="20261208052000 +0800">    <title>健康之路-2025-343</title></programme>
   <programme channel="卫生健康" start="20261208052000 +0800" stop="20261208061800 +0800">    <title>职场健康课-2025-49</title></programme>
   <programme channel="卫生健康" start="20261208061800 +0800" stop="20261208063200 +0800">    <title>在线大名医-反复鼻塞,皮肤干燥</title></programme>
   <programme channel="卫生健康" start="20261208063200 +0800" stop="20261208065000 +0800">    <title>生命线-2024-83</title></programme>
@@ -3315,7 +3281,6 @@
   <programme channel="卫生健康" start="20261208215100 +0800" stop="20261208223100 +0800">    <title>健康之路-2024-322</title></programme>
   <programme channel="卫生健康" start="20261208223100 +0800" stop="20261208231100 +0800">    <title>健康之路-2024-328</title></programme>
   <programme channel="卫生健康" start="20261208231100 +0800" stop="20261208235900 +0800">    <title>职场健康课-2025-49</title></programme>
-  <programme channel="厦门卫视" start="20261208044500 +0800" stop="20261208051500 +0800">    <title>印象中国（闽）</title></programme>
   <programme channel="厦门卫视" start="20261208051500 +0800" stop="20261208054500 +0800">    <title>斗阵来讲古（重）</title></programme>
   <programme channel="厦门卫视" start="20261208054500 +0800" stop="20261208061000 +0800">    <title>新闻斗阵讲（重）</title></programme>
   <programme channel="厦门卫视" start="20261208061000 +0800" stop="20261208070000 +0800">    <title>斗阵来看戏（重）</title></programme>
@@ -3340,7 +3305,6 @@
   <programme channel="厦门卫视" start="20261208220000 +0800" stop="20261208223500 +0800">    <title>两岸直航（首）</title></programme>
   <programme channel="厦门卫视" start="20261208223500 +0800" stop="20261208232000 +0800">    <title>两岸秘密档案</title></programme>
   <programme channel="厦门卫视" start="20261208232000 +0800" stop="20261208235900 +0800">    <title>再爱我一次（闽）12-13</title></programme>
-  <programme channel="吉林乡村频道" start="20261208043500 +0800" stop="20261208050300 +0800">    <title>家长里短</title></programme>
   <programme channel="吉林乡村频道" start="20261208050300 +0800" stop="20261208053900 +0800">    <title>乡村四季12316</title></programme>
   <programme channel="吉林乡村频道" start="20261208053900 +0800" stop="20261208061900 +0800">    <title>二人转总动员</title></programme>
   <programme channel="吉林乡村频道" start="20261208061900 +0800" stop="20261208104300 +0800">    <title>上午剧场</title></programme>
@@ -3613,7 +3577,6 @@
   <programme channel="四海钓鱼" start="20261210123500 +0800" stop="20261210124500 +0800">    <title>渔乐地图:红旗水库</title></programme>
   <programme channel="四海钓鱼" start="20261210124500 +0800" stop="20261210130000 +0800">    <title>钓赛最前线</title></programme>
   <programme channel="四海钓鱼" start="20261210130000 +0800" stop="20261210140000 +0800">    <title>钓赛最前线:长海海钓纪实</title></programme>
-  <programme channel="国学" start="20261208044600 +0800" stop="20261208052000 +0800">    <title>黄华三</title></programme>
   <programme channel="国学" start="20261208052000 +0800" stop="20261208054800 +0800">    <title>我看见</title></programme>
   <programme channel="国学" start="20261208054800 +0800" stop="20261208061600 +0800">    <title>国韵金钟</title></programme>
   <programme channel="国学" start="20261208061600 +0800" stop="20261208070000 +0800">    <title>用好周易</title></programme>
@@ -3649,7 +3612,6 @@
   <programme channel="国学" start="20261208221400 +0800" stop="20261208230200 +0800">    <title>用好周易</title></programme>
   <programme channel="国学" start="20261208230200 +0800" stop="20261208233200 +0800">    <title>心悟水浒</title></programme>
   <programme channel="国学" start="20261208233200 +0800" stop="20261208235900 +0800">    <title>黄华三</title></programme>
-  <programme channel="国学频道" start="20261208044600 +0800" stop="20261208052000 +0800">    <title>黄华三</title></programme>
   <programme channel="国学频道" start="20261208052000 +0800" stop="20261208054800 +0800">    <title>我看见</title></programme>
   <programme channel="国学频道" start="20261208054800 +0800" stop="20261208061600 +0800">    <title>国韵金钟</title></programme>
   <programme channel="国学频道" start="20261208061600 +0800" stop="20261208070000 +0800">    <title>用好周易</title></programme>
@@ -4000,7 +3962,6 @@
   <programme channel="广东体育" start="20261208215000 +0800" stop="20261208225700 +0800">    <title>首播 出奇智胜(993)</title></programme>
   <programme channel="广东体育" start="20261208225700 +0800" stop="20261208233700 +0800">    <title>首播 劲速天地(202638)</title></programme>
   <programme channel="广东体育" start="20261208233700 +0800" stop="20261208235900 +0800">    <title>首播 德甲精选(262712)</title></programme>
-  <programme channel="广东卫视" start="20261208045000 +0800" stop="20261208053000 +0800">    <title>我们的婚姻(35)</title></programme>
   <programme channel="广东卫视" start="20261208053000 +0800" stop="20261208062000 +0800">    <title>我们的婚姻(36)</title></programme>
   <programme channel="广东卫视" start="20261208062000 +0800" stop="20261208063000 +0800">    <title>天涯共此诗</title></programme>
   <programme channel="广东卫视" start="20261208063000 +0800" stop="20261208065700 +0800">    <title>广东新闻联播重播</title></programme>
@@ -4051,7 +4012,6 @@
   <programme channel="广东珠江频道" start="20261208210000 +0800" stop="20261208221000 +0800">    <title>今日关注</title></programme>
   <programme channel="广东珠江频道" start="20261208221000 +0800" stop="20261208230500 +0800">    <title>王牌剧场:血染大青山(27)</title></programme>
   <programme channel="广东珠江频道" start="20261208230500 +0800" stop="20261208235500 +0800">    <title>王牌剧场:血染大青山(28)</title></programme>
-  <programme channel="广西卫视" start="20261208044000 +0800" stop="20261208062000 +0800">    <title>经典电影：战上海</title></programme>
   <programme channel="广西卫视" start="20261208062000 +0800" stop="20261208063000 +0800">    <title>首播：壮语新闻</title></programme>
   <programme channel="广西卫视" start="20261208063000 +0800" stop="20261208070000 +0800">    <title>重播：新闻·观见</title></programme>
   <programme channel="广西卫视" start="20261208070000 +0800" stop="20261208070300 +0800">    <title>中华人民共和国国歌</title></programme>
@@ -4219,7 +4179,6 @@
   <programme channel="文物宝库" start="20261208215000 +0800" stop="20261208223000 +0800">    <title>华豫之门</title></programme>
   <programme channel="文物宝库" start="20261208223000 +0800" stop="20261208232000 +0800">    <title>三国的世界</title></programme>
   <programme channel="文物宝库" start="20261208232000 +0800" stop="20261208235900 +0800">    <title>故宫</title></programme>
-  <programme channel="新片放映厅" start="20261208044100 +0800" stop="20261208061300 +0800">    <title>密使</title></programme>
   <programme channel="新片放映厅" start="20261208061300 +0800" stop="20261208074700 +0800">    <title>绝密追击</title></programme>
   <programme channel="新片放映厅" start="20261208074700 +0800" stop="20261208092200 +0800">    <title>突围</title></programme>
   <programme channel="新片放映厅" start="20261208092200 +0800" stop="20261208113400 +0800">    <title>陀螺女孩</title></programme>
@@ -4260,7 +4219,6 @@
   <programme channel="新疆卫视" start="20261208230600 +0800" stop="20261208233300 +0800">    <title>真实纪录</title></programme>
   <programme channel="新疆卫视" start="20261208233300 +0800" stop="20261208235400 +0800">    <title>新闻夜班车</title></programme>
   <programme channel="新疆卫视" start="20261208235400 +0800" stop="20261208235900 +0800">    <title>健康公开课</title></programme>
-  <programme channel="梨园" start="20261208044000 +0800" stop="20261208065400 +0800">    <title>曲剧:阿Q与孔乙己-杨帅学</title></programme>
   <programme channel="梨园" start="20261208065400 +0800" stop="20261208090800 +0800">    <title>豫剧:狸猫换太子</title></programme>
   <programme channel="梨园" start="20261208090800 +0800" stop="20261208112300 +0800">    <title>豫剧:五女拜寿-孙鸿雁</title></programme>
   <programme channel="梨园" start="20261208112300 +0800" stop="20261208125300 +0800">    <title>文广征南</title></programme>
@@ -4270,7 +4228,6 @@
   <programme channel="梨园" start="20261208184200 +0800" stop="20261208212600 +0800">    <title>豫剧:狸猫换太子</title></programme>
   <programme channel="梨园" start="20261208212600 +0800" stop="20261208234000 +0800">    <title>豫剧:七品芝麻官-金不换</title></programme>
   <programme channel="梨园" start="20261208234000 +0800" stop="20261208235900 +0800">    <title>唱段欣赏</title></programme>
-  <programme channel="梨园频道" start="20261208044000 +0800" stop="20261208065400 +0800">    <title>曲剧:阿Q与孔乙己-杨帅学</title></programme>
   <programme channel="梨园频道" start="20261208065400 +0800" stop="20261208090800 +0800">    <title>豫剧:狸猫换太子</title></programme>
   <programme channel="梨园频道" start="20261208090800 +0800" stop="20261208112300 +0800">    <title>豫剧:五女拜寿-孙鸿雁</title></programme>
   <programme channel="梨园频道" start="20261208112300 +0800" stop="20261208125300 +0800">    <title>文广征南</title></programme>
@@ -4689,7 +4646,6 @@
   <programme channel="海南卫视" start="20261208215000 +0800" stop="20261208222000 +0800">    <title>步步为营</title></programme>
   <programme channel="海南卫视" start="20261208222000 +0800" stop="20261208232000 +0800">    <title>星光剧场</title></programme>
   <programme channel="海南卫视" start="20261208232000 +0800" stop="20261208235900 +0800">    <title>卫视高尔夫</title></programme>
-  <programme channel="海峡卫视" start="20261208043300 +0800" stop="20261208045800 +0800">    <title>重播精品纪录片</title></programme>
   <programme channel="海峡卫视" start="20261208045800 +0800" stop="20261208054000 +0800">    <title>重播今日海峡</title></programme>
   <programme channel="海峡卫视" start="20261208054000 +0800" stop="20261208060400 +0800">    <title>重播宝岛，报到！</title></programme>
   <programme channel="海峡卫视" start="20261208060400 +0800" stop="20261208062200 +0800">    <title>重播向海图强</title></programme>
@@ -4726,7 +4682,6 @@
   <programme channel="海峡卫视" start="20261208222500 +0800" stop="20261208230800 +0800">    <title>海峡剧场:骄阳似我 第9集</title></programme>
   <programme channel="海峡卫视" start="20261208230800 +0800" stop="20261208235400 +0800">    <title>海峡剧场:骄阳似我 第10集</title></programme>
   <programme channel="海峡卫视" start="20261208235400 +0800" stop="20261208235900 +0800">    <title>重播早餐中国第一季</title></programme>
-  <programme channel="深圳卫视" start="20261208045200 +0800" stop="20261208050800 +0800">    <title>科创最前沿</title></programme>
   <programme channel="深圳卫视" start="20261208050800 +0800" stop="20261208052200 +0800">    <title>中国股市报道</title></programme>
   <programme channel="深圳卫视" start="20261208052200 +0800" stop="20261208060200 +0800">    <title>直播港澳台</title></programme>
   <programme channel="深圳卫视" start="20261208060200 +0800" stop="20261208061200 +0800">    <title>专题</title></programme>
@@ -4793,7 +4748,6 @@
   <programme channel="游戏风云" start="20261208213000 +0800" stop="20261208214500 +0800">    <title>游戏大厅:消灭都市(1)</title></programme>
   <programme channel="游戏风云" start="20261208214500 +0800" stop="20261208220000 +0800">    <title>游戏大厅:小恐龙大冒险(1)</title></programme>
   <programme channel="游戏风云" start="20261208220000 +0800" stop="20261208235900 +0800">    <title>巅峰赛场:2022MSI冠军赛(9)</title></programme>
-  <programme channel="湖北卫视" start="20261208043200 +0800" stop="20261208052600 +0800">    <title>生死连</title></programme>
   <programme channel="湖北卫视" start="20261208052600 +0800" stop="20261208062500 +0800">    <title>生死连</title></programme>
   <programme channel="湖北卫视" start="20261208062500 +0800" stop="20261208070000 +0800">    <title>大揭秘</title></programme>
   <programme channel="湖北卫视" start="20261208070000 +0800" stop="20261208070100 +0800">    <title>中华人民共和国国歌</title></programme>
@@ -5012,8 +4966,6 @@
   <programme channel="生活时尚" start="20261208230800 +0800" stop="20261208232800 +0800">    <title>大医来了</title></programme>
   <programme channel="生活时尚" start="20261208232800 +0800" stop="20261208235600 +0800">    <title>健身私享课1(16):哑铃手臂轰炸</title></programme>
   <programme channel="生活时尚" start="20261208235600 +0800" stop="20261208002500 +0800">    <title>美美搭特训营1(5):撞色准则</title></programme>
-  <programme channel="电视指南" start="20261208043500 +0800" stop="20261208044000 +0800">    <title>电视指南频道包装-2026-96</title></programme>
-  <programme channel="电视指南" start="20261208044000 +0800" stop="20261208050000 +0800">    <title>我喜欢我推荐-遇见最极致的中国-5</title></programme>
   <programme channel="电视指南" start="20261208050000 +0800" stop="20261208052000 +0800">    <title>我喜欢我推荐-遇见最极致的中国-6</title></programme>
   <programme channel="电视指南" start="20261208052000 +0800" stop="20261208054500 +0800">    <title>力·源2026-68</title></programme>
   <programme channel="电视指南" start="20261208054500 +0800" stop="20261208055000 +0800">    <title>电视指南频道包装-2026-96</title></programme>
@@ -5539,7 +5491,6 @@
   <programme channel="金鹰卡通" start="20261209214000 +0800" stop="20261209215500 +0800">    <title>虹猫蓝兔七侠传(8)</title></programme>
   <programme channel="金鹰卡通" start="20261209215500 +0800" stop="20261209221000 +0800">    <title>虹猫蓝兔七侠传(9)</title></programme>
   <programme channel="金鹰卡通" start="20261210070000 +0800" stop="20261210070300 +0800">    <title>麦咭儿歌</title></programme>
-  <programme channel="金鹰纪实" start="20261208044000 +0800" stop="20261208050000 +0800">    <title>探索</title></programme>
   <programme channel="金鹰纪实" start="20261208050000 +0800" stop="20261208054000 +0800">    <title>历史片场</title></programme>
   <programme channel="金鹰纪实" start="20261208054000 +0800" stop="20261208063000 +0800">    <title>点赞中国</title></programme>
   <programme channel="金鹰纪实" start="20261208063000 +0800" stop="20261208070500 +0800">    <title>纪实真好看</title></programme>
@@ -5667,19 +5618,6 @@
   <programme channel="青海卫视" start="20261208225000 +0800" stop="20261208230000 +0800">    <title>大美青海</title></programme>
   <programme channel="青海卫视" start="20261208230000 +0800" stop="20261208232100 +0800">    <title>晚间播报</title></programme>
   <programme channel="青海卫视" start="20261208232100 +0800" stop="20261208235900 +0800">    <title>午夜剧场</title></programme>
-  <programme channel="高尔夫网球" start="20261208052500 +0800" stop="20261208064500 +0800">    <title>实况录像-2025年美国网球公开赛 女单决赛</title></programme>
-  <programme channel="高尔夫网球" start="20261208064500 +0800" stop="20261208083000 +0800">    <title>2022年英国高尔夫公开赛-第三轮</title></programme>
-  <programme channel="高尔夫网球" start="20261208083000 +0800" stop="20261208095000 +0800">    <title>2026年法国网球公开赛-女单决赛(4K)</title></programme>
-  <programme channel="高尔夫网球" start="20261208095000 +0800" stop="20261208113800 +0800">    <title>实况录像-2025年温布尔登网球赛 男单半决赛</title></programme>
-  <programme channel="高尔夫网球" start="20261208113800 +0800" stop="20261208125800 +0800">    <title>2024年LPGA锦标赛-第四轮</title></programme>
-  <programme channel="高尔夫网球" start="20261208125800 +0800" stop="20261208144300 +0800">    <title>2025年美国网球公开赛- 男单决赛</title></programme>
-  <programme channel="高尔夫网球" start="20261208144300 +0800" stop="20261208160300 +0800">    <title>实况录像-2026年ATP1000男子网球大师赛 罗马站 半决赛</title></programme>
-  <programme channel="高尔夫网球" start="20261208160300 +0800" stop="20261208174600 +0800">    <title>2024年英国女子高尔夫公开赛-第三轮</title></programme>
-  <programme channel="高尔夫网球" start="20261208174600 +0800" stop="20261208184100 +0800">    <title>2026年美国网球公开赛-资格赛第一轮(郑钦文-尤晓迪)</title></programme>
-  <programme channel="高尔夫网球" start="20261208184100 +0800" stop="20261208202400 +0800">    <title>2026年法国网球公开赛-男单半决赛(4K)</title></programme>
-  <programme channel="高尔夫网球" start="20261208202400 +0800" stop="20261208220700 +0800">    <title>2026年亚运会-高尔夫 女子第四轮</title></programme>
-  <programme channel="高尔夫网球" start="20261208220700 +0800" stop="20261208233200 +0800">    <title>2026年ATP1000男子网球大师赛-巴黎站 决赛(4K)</title></programme>
-  <programme channel="高尔夫网球" start="20261208233200 +0800" stop="20261208235900 +0800">    <title>2024年中国网球公开赛-男单半决赛(布云朝克特 - 辛纳)(4K)</title></programme>
   <programme channel="黑龙江卫视" start="20261208051900 +0800" stop="20261208060500 +0800">    <title>凌晨剧场</title></programme>
   <programme channel="黑龙江卫视" start="20261208060500 +0800" stop="20261208061500 +0800">    <title>三农进行时</title></programme>
   <programme channel="黑龙江卫视" start="20261208061500 +0800" stop="20261208061800 +0800">    <title>晨光天气</title></programme>
