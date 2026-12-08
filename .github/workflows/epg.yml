@@ -1,13 +1,15 @@
 name: build epg
 
 # 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb / fy / cj 三份列表用到的频道，
-# 产物写进 tvlogo/epg.xml.gz —— 公开仓直链，播放器免 token 就能拉。
+# 产物两份、内容完全一致：tvlogo/epg.xml.gz（约 27KB）+ tvlogo/epg.xml（约 0.5MB 明文）。
+# 为什么要明文：部分播放器不会解 gzip，直接当 XML 解析；两份同源同内容，用哪个都不丢节目。
 # 为什么放在 tvlogo/：台标与节目单是同一套频道身份，放一起便于核对；且 TV-Store 是公开库，
 # 私有 Heb-Logo 的 raw 匿名 404，节目单必须落在这边才能被播放器访问。
 # 时间：北京 08:10 / 18:10，跟在 Heb-Logo 07:30 / 17:30 那两轮之后，
 #       列表里新加的频道当天就能带上节目单；与 sync-icons.yml（08:30 / 18:30）错开半小时。
 # 需要 Secrets 里的 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read），与 sync-icons.yml 共用同一个。
 # 提交信息里带上"台/条/体积"，不额外落统计文件。
+# 体积提醒：明文每天两次提交约 1MB/天；若以后仓库涨得太快，可改成只提交 gz（--no-plain）。
 on:
   schedule:
     - cron: '10 0 * * *'   # 北京时间 08:10（UTC 00:10）
@@ -47,19 +49,22 @@ jobs:
           STATS=$(grep '^EPGSTATS' /tmp/epg.log | tail -1 | sed 's/^EPGSTATS //')
           git config user.name "chshch1"
           git config user.email "chshch1@users.noreply.github.com"
-          if [ -z "$(git status --porcelain -- tvlogo/epg.xml.gz)" ]; then
+          if [ -z "$(git status --porcelain -- tvlogo/epg.xml.gz tvlogo/epg.xml)" ]; then
             echo "没有变化"
             exit 0
           fi
-          git add tvlogo/epg.xml.gz
+          git add tvlogo/epg.xml.gz tvlogo/epg.xml
           git commit -m "chore: 合并 EPG（${STATS}）"
           for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
           exit 1
-      - name: 刷新 gcore 缓存（epg.xml.gz）
-        # gz 每天更新，CDN 上可能还挂着旧版，这里对单个文件做一次 purge
+      - name: 刷新 gcore 缓存（epg.xml.gz / epg.xml）
+        # 两份每天更新，CDN 上可能还挂着旧版，这里逐个文件做一次 purge
         if: always()
         run: |
           set +e
-          curl -sS --max-time 90 "https://purge.jsdelivr.net/gh/chshch1/TV-Store@main/tvlogo/epg.xml.gz" | head -c 300
-          echo ""
+          for f in tvlogo/epg.xml.gz tvlogo/epg.xml; do
+            echo "-- purge $f"
+            curl -sS --max-time 90 "https://purge.jsdelivr.net/gh/chshch1/TV-Store@main/$f" | head -c 300
+            echo ""
+          done
           echo "purge 已触发（失败不影响已提交内容）"
