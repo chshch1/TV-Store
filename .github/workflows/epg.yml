@@ -1,7 +1,7 @@
 name: build epg
 
 # 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb / fy / cj 三份列表用到的频道，
-# 产物两份、内容完全一致：tvlogo/epg.xml.gz（约 27KB）+ tvlogo/epg.xml（约 0.5MB 明文）。
+# 产物两份、内容完全一致：tvlogo/epg.xml.gz（约 70KB）+ tvlogo/epg.xml（约 0.8MB 明文）。
 # 为什么要明文：部分播放器不会解 gzip，直接当 XML 解析；两份同源同内容，用哪个都不丢节目。
 # 为什么放在 tvlogo/：台标与节目单是同一套频道身份，放一起便于核对；且 TV-Store 是公开库，
 # 私有 Heb-Logo 的 raw 匿名 404，节目单必须落在这边才能被播放器访问。
@@ -9,7 +9,7 @@ name: build epg
 #       这样列表重算时能解析到当天刚生成的 EPG commit sha；与 sync-icons.yml（08:30）错开。
 # 需要 Secrets 里的 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read），与 sync-icons.yml 共用同一个。
 # 提交信息里带上"台/条/体积"，不额外落统计文件。
-# 体积提醒：明文每天两次提交约 1MB/天；若以后仓库涨得太快，可改成只提交 gz（--no-plain）。
+# 体积提醒：明文每天一次提交约 0.8MB/天；若仓库涨得太快，可改成只提交 gz（--no-plain）。
 on:
   schedule:
     - cron: '0 23 * * *'   # 北京时间 07:00（UTC 前一天 23:00，每天一轮）
