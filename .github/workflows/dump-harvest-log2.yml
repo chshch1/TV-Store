@@ -1,0 +1,43 @@
+name: dump harvest log 2
+
+# 一次性：把最近一次 harvest icons 的日志写进 hlog.txt，读完即删。
+on:
+  push:
+    paths:
+      - '.github/workflows/dump-harvest-log2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: 拓日志
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import io, json, os, urllib.request, zipfile
+          T = os.environ["GH_TOKEN"]
+          H = {"Authorization": "Bearer " + T, "Accept": "application/vnd.github+json"}
+          R = json.loads(urllib.request.urlopen(urllib.request.Request(
+              "https://api.github.com/repos/chshch1/TV-Store/actions/runs?per_page=12", headers=H), timeout=30).read())
+          out = []
+          for r in R["workflow_runs"][:12]:
+              out.append("%s | %s | %s | %s | %s" % (r["created_at"], r["name"], r["status"], r["conclusion"], r["head_sha"][:8]))
+          open("hruns.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          print("\n".join(out))
+          PY
+      - name: 提交
+        run: |
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          git checkout -B main
+          git add hruns.txt
+          git commit -m "chore: 临时导出运行列表" || exit 0
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
