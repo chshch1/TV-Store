@@ -80,7 +80,7 @@ def canon(s):
     必须与 laqu_hb_m3u.py 的同名函数完全一致，否则 tvg-id 对不上。
     """
     s = re.sub(r"\s+", "", str(s).strip().lower()).replace("（", "(").replace("）", ")")
-    s = re.sub(r"[\-_·・.]+$", "", s)
+    s = re.sub(r"[\-_·・.]+", "", s)
     t = re.sub(CLEAR_SUFFIX + r"$", "", s)
     return s if t in ("cctv", "cgtn", "cctv+", "") else t
 
