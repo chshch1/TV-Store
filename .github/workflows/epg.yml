@@ -5,13 +5,16 @@ name: build epg
 # 列表头部 x-tvg-url 指向 .gz；明文那份给不认 .gz 的播放器、以及酷9 里手动填 EPG 订阅时用。
 # 为什么放在 tvlogo/：台标与节目单是同一套频道身份，放一起便于核对；且 TV-Store 是公开库，
 # 私有 Heb-Logo 的 raw 匿名 404，节目单必须落在这边才能被播放器访问。
-# 时间：北京 07:00（每天一轮），排在 Heb-Logo 07:30 那轮之前，
-#       这样列表重算时能解析到当天刚生成的 EPG commit sha；与 sync-icons.yml（08:30）错开。
+# 时间：2026-12-09 起改为「整点每小时尝试 + 当天已产出就跳过」。
+#       原因：GitHub 的 schedule 只是 best-effort 投递，实测本库自 12-05 建工作流起一次都没被投递，
+#       单一时间点（原北京 07:00）一旦漏投，当天整天没有节目单。现在给它 24 次机会，
+#       成功一轮后当天其余轮次自动跳过，不再重复消耗。
+#       公开库不计费，单轮只跑十几秒，成本可忽略。
 # 需要 Secrets 里的 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read），与 sync-icons.yml 共用同一个。
 # 提交信息里带上"台/条/体积"，不额外落统计文件。
 on:
   schedule:
-    - cron: '0 23 * * *'   # 北京时间 07:00（UTC 前一天 23:00，每天一轮）
+    - cron: '0 * * * *'   # 每个整点试一次（UTC，等同北京时间整点）；成功即停，见下方 guard
   workflow_dispatch:
   push:
     paths:
@@ -31,7 +34,24 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+      - name: 当天已产出则跳过（仅定时触发）
+        id: guard
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          today=$(date -u +%Y-%m-%d)
+          last=$(curl -fsS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/commits?path=tvlogo/epg.xml.gz&per_page=1" \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);print(d[0]['commit']['committer']['date'][:10] if d else '')")
+          echo "epg.xml.gz 最后提交日=${last:-空} / 今天(UTC)=${today}"
+          if [ -n "$last" ] && [ "$last" = "$today" ]; then
+            echo "今天已经生成过，本轮跳过"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: 合并 EPG
+        if: steps.guard.outputs.skip != '1'
         env:
           HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
         run: |
@@ -56,8 +76,8 @@ jobs:
           for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
           exit 1
       - name: 刷新 gcore 缓存（epg.xml.gz / epg.xml）
-        # 每天更新，CDN 上可能还挂着旧版，这里做一次 purge
-        if: always()
+        # 每次实际提交后做一次 purge，CDN 上可能还挂着旧版
+        if: always() && steps.guard.outputs.skip != '1'
         run: |
           set +e
           for f in tvlogo/epg.xml.gz tvlogo/epg.xml; do
