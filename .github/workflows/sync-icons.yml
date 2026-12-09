@@ -9,9 +9,9 @@ name: sync icons
 # 运行摘要只打在本步日志里，不落盘。
 # 2026-12-08：sync_icons.py 与 keep.txt 移入 tvlogo/；定时由 02:00 改为 08:30（每天一轮）。
 # 2026-12-09：分钟由 :30 改到 :53（避开整点高负载），并把每日主入口改为外部 workflow_dispatch（07:00）。
+# 2026-12-09 最终决定：schedule 已彻底删除（最后一条 schedule 运行停在 12-07，
+#            12-08 / 12-09 均未投递），唯一入口是外部定时任务的 workflow_dispatch。
 on:
-  schedule:
-    - cron: '53 0 * * *'   # 北京时间 08:53（UTC 00:53，非整点，每天一轮）
   workflow_dispatch:
   push:
     paths:
