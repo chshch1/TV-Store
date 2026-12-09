@@ -12,13 +12,14 @@ name: build epg
 #       公开库不计费，单轮只跑十几秒，成本可忽略。
 # 2026-12-09 复盘：`0 23 * * *` / `0 * * * *` 这类整点 cron 在本库实测 0 次投递（runs?event=schedule
 #       返回 total_count=0），而同库 `30 0 * * *` 的 sync-icons 有 schedule 运行记录，
-#       推测整点 :00 正是被丢的那批。现改为 08:37 / 12:37 两个非整点档；
-#       真正的每日主入口是外部定时任务打的 workflow_dispatch（07:00），这里的 schedule 只作备份兜底。
+#       推测整点 :00 正是被丢的那批。改成 08:37 / 12:37 非整点后当天仍为 0 次投递，
+#       说明本库的 schedule 整体不可用。
+# 2026-12-09 最终决定：schedule 已彻底删除（本库历史 schedule 触发恒为 0），
+#       唯一入口是外部定时任务打的 workflow_dispatch（每天 07:00，云电脑）；
+#       push 改动 build_epg.py 或本文件时也会跑一轮，用于即时验证。
 # 需要 Secrets 里的 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read），与 sync-icons.yml 共用同一个。
 # 提交信息里带上"台/条/体积"，不额外落统计文件。
 on:
-  schedule:
-    - cron: '37 0,4 * * *'   # 北京时间 08:37 / 12:37，非整点、每天 2 次；成功一次后当日其余轮次由 guard 跳过
   workflow_dispatch:
   push:
     paths:
