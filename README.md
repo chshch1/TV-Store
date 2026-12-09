@@ -31,7 +31,7 @@
 
 **软件商店（TV-Store）** 是一个面向 **Android TV / 电视盒子** 的原生侧载工具，解决电视上没有应用商店、APK 只能靠 U 盘来回拷的问题。手机浏览器扫码下载、电视端一键安装。
 
-- **Java 8**，原生控件 + RecyclerView，不引入 Compose；minSdk 23、targetSdk 28，适配老盒子。
+- **Java 8**，原生 `Activity` + `GridView`/`BaseAdapter`，零 AndroidX、零 Compose；minSdk 23、targetSdk 28，适配老盒子。
 - **四层安装链路**：`PackageInstaller` 会话 → 显式 `content://` → 隐式 `content://` → 公共下载目录 `file://`，任一成功即停；Android 6/7 盒子优先走 `file://`，Android 8+ 优先走会话安装。
 - **批量检测更新**：逐个比对已装版本与 GitHub `releases/latest`，后台线程不卡界面。
 
@@ -67,7 +67,7 @@ TV-Store/
 | 语言 | Java 8 |
 | 网络 | OkHttp 3.12.13（GitHub API、WebDAV、APK 下载） |
 | 本地存储 | SharedPreferences（已装应用、收藏 / 记录） |
-| UI | RecyclerView + 原生控件，适配电视遥控器焦点 |
+| UI | 原生 `Activity` + `GridView` / `BaseAdapter`，遥控器方向键控制焦点 |
 | 平台 | minSdk 23 / targetSdk 28，Android TV 与电视盒子 |
 | 签名 | `keystore/tvwebdavbox.jks`，SHA-256 `3b150796f595b5aa2471b7e5d78e26adb7d07de38e4bcdf6cddb42a9686dd6f5` |
 | CI | `build.yml`（构建 / Release） |
