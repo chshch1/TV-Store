@@ -1,5 +1,3 @@
-name: build epg
-
 # 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb / fy / cj 三份列表用到的频道，
 # 产物两份，内容完全一致：tvlogo/epg.xml.gz（约 70KB）与 tvlogo/epg.xml（约 0.8MB 明文）。
 # 列表头部 x-tvg-url 指向 .gz；明文那份给不认 .gz 的播放器、以及酷9 里手动填 EPG 订阅时用。
@@ -17,9 +15,11 @@ name: build epg
 # 2026-12-09 最终决定：schedule 已彻底删除（本库历史 schedule 触发恒为 0），
 #       唯一入口是外部定时任务打的 workflow_dispatch（每天 07:00，云电脑）；
 #       push 改动 build_epg.py 或本文件时也会跑一轮，用于即时验证。
+# 同时作为 pipeline.yml 的 EPG 子步骤被复用；单独 dispatch / push 触发时仍可独立运行。
 # 需要 Secrets 里的 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read），与 sync-icons.yml 共用同一个。
 # 提交信息里带上"台/条/体积"，不额外落统计文件。
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     paths:

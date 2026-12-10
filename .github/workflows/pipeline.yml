@@ -1,0 +1,38 @@
+name: IPTV pipeline
+
+# 单条流水线，按固定顺序依次执行：
+#   1. epg.yml：合并 112114 + fanmingming + peterhchina 三份公开 EPG；
+#   2. Heb-Logo/update-m3u.yml：生成 hb.m3u / fy.m3u / cj.m3u；
+#   3. sync-icons.yml：补齐列表用到但 TV-Store 本地缺失的台标。
+#
+# 海纳思或外部定时任务只需要 dispatch 本文件；任一前置步骤失败，后续步骤自动跳过。
+# 三个子工作流仍保留 workflow_dispatch / push 触发，可单独手动补跑。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pipeline.yml'
+
+permissions: {}
+
+concurrency:
+  group: iptv-pipeline
+  cancel-in-progress: false
+
+jobs:
+  epg:
+    name: Merge EPG
+    uses: ./.github/workflows/epg.yml
+    secrets: inherit
+
+  lists:
+    name: Build hb / fy / cj lists
+    needs: epg
+    uses: chshch1/Heb-Logo/.github/workflows/update-m3u.yml@main
+    secrets: inherit
+
+  icons:
+    name: Sync missing logos
+    needs: lists
+    uses: ./.github/workflows/sync-icons.yml
+    secrets: inherit
