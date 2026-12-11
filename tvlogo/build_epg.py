@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb/fy/cj 三份列表用到的频道。
+合并 112114 + fanmingming 两份公开 EPG，只保留 hb/fy/cj 三份列表用到的频道。
 
 产物（gz + 明文各一份，内容完全一致）：
     tvlogo/epg.xml.gz   gz 版，体积小，播放器与列表头部都能直接用
     tvlogo/epg.xml      明文版，给不认 .gz 的播放器、以及酷9 里手动填 EPG 订阅时用
 
 设计要点：
-1) 这三个源都是"频道名即 id"，同名即同一台，合并没有 id 冲突。ERW / epg.pw 那类数字 id
+1) 这两个源都是"频道名即 id"，同名即同一台，合并没有 id 冲突。ERW / epg.pw 那类数字 id
    源不能混拼，混了就串台。
 2) 同一频道整体只取一个源，不混合时间轴；但"取哪个源"按新鲜度逐频道比较，不再先命中就用：
    有正在播出的节目 > 节目最晚结束时间更晚 > SOURCES 原始顺序。
@@ -44,11 +44,10 @@ OUT_PLAIN = os.path.join(HERE, "epg.xml")
 LISTS_REPO = "https://raw.githubusercontent.com/chshch1/Heb-Logo/main/"
 LIST_NAMES = ("hb.m3u", "fy.m3u", "cj.m3u")
 
-# 只在这三者“新鲜度完全相同”时才按这里的顺序取；实际选源由逐频道的新鲜度比较决定
+# 只在这两者“新鲜度完全相同”时才按这里的顺序取；实际选源由逐频道的新鲜度比较决定
 SOURCES = (
     ("112114", "https://raw.githubusercontent.com/taksssss/tv/main/epg/112114.xml.gz"),
     ("fanmingming", "https://raw.githubusercontent.com/fanmingming/live/main/e.xml"),
-    ("peterhchina", "https://peterhchina.github.io/iptv/EPG.xml"),
 )
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -237,10 +236,10 @@ def main():
     if not want:
         raise SystemExit("三份列表里一个频道都没读到")
 
-    # 2) 三源全解析，逐频道比较新鲜度选源
-    #    旧逻辑是“先命中就用”（112114 > fanmingming > peterhchina），于是 112114 常只带
+    # 2) 各源全解析，逐频道比较新鲜度选源
+    #    旧逻辑是“先命中就用”，于是 112114 常只带
     #    前一天数据、当天节目早就播完，却因为排第一而占住了这个频道的时间轴。
-    #    新口径：对每个频道把三个源都试一遍，按 (是否有正在播出的节目, 节目最晚结束时间)
+    #    新口径：对每个频道把可用源都试一遍，按 (是否有正在播出的节目, 节目最晚结束时间)
     #    比较新鲜度，更新鲜的源胜出；完全相同时才回到 SOURCES 的原始顺序。
     #    112114 这类只有历史数据的源因此自然落到最后兜底。
     now = datetime.now(CST)
@@ -255,10 +254,10 @@ def main():
         print("源 %-12s 名字索引 %5d 条 | 有节目 id %5d 个" % (label, len(idx), len(progs)))
         parsed.append((order, label, idx, progs))
     if not parsed:
-        raise SystemExit("三个源一个都没拉下来")
+        raise SystemExit("所有 EPG 源都没拉下来")
 
     def freshness(kept):
-        """(当前有在播节目, 最晚节目结束时间)，越大越新鲜
+        """（当前有在播节目, 最晚节目结束时间），越大越新鲜
 
         没有 stop 的条目按 start 算结束时间，避免整段被当成 -inf 而误判成最旧。
         """
@@ -315,7 +314,7 @@ def main():
           % " | ".join("%s %d 台" % (label, per_src.get(label, 0))
                        for _o, label, _i, _p in parsed))
     if stale_only:
-        print("其中 %d 台三个源都没有在播/未结束节目（全部是历史数据），属兜底填充" % stale_only)
+        print("其中 %d 台所有源都没有在播/未结束节目（全部是历史数据），属兜底填充" % stale_only)
 
     # 2.2) 松散命中留痕：这些是"列表名比源名多带了类别后缀"的台
     if loose:

@@ -1,4 +1,4 @@
-# 合并 112114 + fanmingming + peterhchina 三份公开 EPG，只保留 hb / fy / cj 三份列表用到的频道，
+# 合并 112114 + fanmingming 两份公开 EPG，只保留 hb / fy / cj 三份列表用到的频道，
 # 产物两份，内容完全一致：tvlogo/epg.xml.gz（约 70KB）与 tvlogo/epg.xml（约 0.8MB 明文）。
 # 列表头部 x-tvg-url 指向 .gz；明文那份给不认 .gz 的播放器、以及酷9 里手动填 EPG 订阅时用。
 # 为什么放在 tvlogo/：台标与节目单是同一套频道身份，放一起便于核对；且 TV-Store 是公开库，
