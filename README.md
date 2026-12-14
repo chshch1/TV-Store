@@ -90,7 +90,8 @@ Release APK 挂到 GitHub Releases，电视端通过应用内更新检测或扫�
 
 ## 🔗 关联仓库
 
-- [Csc-TV](https://github.com/chshch1/Csc-TV)：IPTV 播放列表生成仓库。
+- [Csc-TV](https://github.com/chshch1/Csc-TV)：IPTV 播放列表、EPG 节目单与频道台标仓库。
+- [TV-Launcher](https://github.com/chshch1/TV-Launcher)：同作者的 Android TV 桌面。
 - [Csc-Bus](https://github.com/chshch1/Csc-Bus)：同作者的 Android 实时公交应用。
 
 ---
