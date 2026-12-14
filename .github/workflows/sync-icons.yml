@@ -39,23 +39,31 @@ jobs:
         run: |
           set -e
           mkdir -p "$RUNNER_TEMP/lists"
-          aid=$(curl -sS -H "Authorization: Bearer ${HEB_TOKEN}" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/chshch1/Heb-Logo/actions/artifacts?name=lists&per_page=5" \
-            | python3 -c "import json,sys;d=json.load(sys.stdin);a=[x for x in d.get('artifacts',[]) if not x.get('expired')];a.sort(key=lambda x:x['created_at'],reverse=True);print(a[0]['id'] if a else '')")
+          resp="$RUNNER_TEMP/artifacts.json"
+          code=$(curl -sS -o "$resp" -w '%{http_code}' \
+            -H "Authorization: Bearer ${HEB_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/chshch1/Heb-Logo/actions/artifacts?name=lists&per_page=5")
+          if [ "$code" != "200" ]; then
+            echo "::error::查 Heb-Logo 的 artifact 失败（HTTP ${code}）：$(head -c 200 "$resp")"
+            echo "HEB_TOKEN 需要对 chshch1/Heb-Logo 有 Actions: Read（细粒度 token 要单独勾）。"
+            exit 1
+          fi
+          aid=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));a=[x for x in d.get('artifacts',[]) if not x.get('expired')];a.sort(key=lambda x:x['created_at'],reverse=True);print(a[0]['id'] if a else '')" "$resp")
           if [ -z "$aid" ]; then
-            echo "::error::没找到 Heb-Logo 的 lists artifact（列表已不入库，只能走 artifact）"
+            echo "::error::Heb-Logo 目前没有未过期的 lists artifact（列表已不入库，只能走 artifact）"
             exit 1
           fi
           echo "artifact #$aid"
           loc=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer ${HEB_TOKEN}" \
             "https://api.github.com/repos/chshch1/Heb-Logo/actions/artifacts/${aid}/zip")
           if [ -z "$loc" ]; then
-            echo "::error::拿不到下载地址，多半是 HEB_TOKEN 缺 Actions: Read 权限"
+            echo "::error::拿不到 artifact #${aid} 的下载地址（权限不足或已过期）"
             exit 1
           fi
           curl -fsSL -o "$RUNNER_TEMP/lists.zip" "$loc"
           unzip -o -q "$RUNNER_TEMP/lists.zip" -d "$RUNNER_TEMP/lists"
           ls -l "$RUNNER_TEMP/lists"
+
       - name: Sync missing icons
         env:
           HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
