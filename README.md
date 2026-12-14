@@ -90,7 +90,7 @@ Release APK 挂到 GitHub Releases，电视端通过应用内更新检测或扫�
 
 ## 🔗 关联仓库
 
-- [Heb-Logo](https://github.com/chshch1/Heb-Logo)：IPTV 播放列表生成仓库。
+- [Csc-TV](https://github.com/chshch1/Csc-TV)：IPTV 播放列表生成仓库。
 - [Csc-Bus](https://github.com/chshch1/Csc-Bus)：同作者的 Android 实时公交应用。
 
 ---
