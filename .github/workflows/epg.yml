@@ -16,7 +16,9 @@
 #       唯一入口是外部定时任务打的 workflow_dispatch（每天 07:00，云电脑）；
 #       push 改动 build_epg.py 或本文件时也会跑一轮，用于即时验证。
 # 同时作为 pipeline.yml 的 EPG 子步骤被复用；单独 dispatch / push 触发时仍可独立运行。
-# 需要 Secrets 里的 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read），与 sync-icons.yml 共用同一个。
+# 2026-12-14 三份列表不再进 Heb-Logo 仓库，改为读取其 Actions artifact（名称 lists）。
+#            因此 HEB_TOKEN 需要 **Contents: Read + Actions: Read**，只给 Contents 会拿不到列表。
+# 需要 Secrets 里的 HEB_TOKEN（对 Heb-Logo：Contents: Read + Actions: Read），与 sync-icons.yml 共用同一个。
 # 提交信息里带上"台/条/体积"，不额外落统计文件。
 on:
   workflow_call:
@@ -55,13 +57,36 @@ jobs:
             echo "今天已经生成过，本轮跳过"
             echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
+      - name: 取三份列表（Heb-Logo artifact）
+        env:
+          HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/lists"
+          aid=$(curl -sS -H "Authorization: Bearer ${HEB_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/chshch1/Heb-Logo/actions/artifacts?name=lists&per_page=5" \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);a=[x for x in d.get('artifacts',[]) if not x.get('expired')];a.sort(key=lambda x:x['created_at'],reverse=True);print(a[0]['id'] if a else '')")
+          if [ -z "$aid" ]; then
+            echo "::error::没找到 Heb-Logo 的 lists artifact（列表已不入库，只能走 artifact）"
+            exit 1
+          fi
+          echo "artifact #$aid"
+          loc=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer ${HEB_TOKEN}" \
+            "https://api.github.com/repos/chshch1/Heb-Logo/actions/artifacts/${aid}/zip")
+          if [ -z "$loc" ]; then
+            echo "::error::拿不到下载地址，多半是 HEB_TOKEN 缺 Actions: Read 权限"
+            exit 1
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/lists.zip" "$loc"
+          unzip -o -q "$RUNNER_TEMP/lists.zip" -d "$RUNNER_TEMP/lists"
+          ls -l "$RUNNER_TEMP/lists"
       - name: 合并 EPG
         if: steps.guard.outputs.skip != '1'
         env:
           HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
         run: |
           set +e
-          python3 tvlogo/build_epg.py | tee /tmp/epg.log
+          python3 tvlogo/build_epg.py --lists "$RUNNER_TEMP/lists" | tee /tmp/epg.log
           rc=${PIPESTATUS[0]}
           set -e
           echo "build_epg.py exit=$rc"

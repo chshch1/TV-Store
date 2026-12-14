@@ -127,6 +127,29 @@ def extract_titles(text):
     return out
 
 
+def read_lists_dir(d):
+    """从本地目录读三份 m3u 重算 keep。
+
+    2026-12-14 起 hb/fy/cj 不再进 Heb-Logo 仓库，由 workflow 把其 actions artifact
+    下载解压后传 --lists 进来，因此这里不再需要调 git trees / blobs 接口。
+    """
+    names, titles = set(), set()
+    for f in HEB_LISTS:
+        path = os.path.join(d, f)
+        if not os.path.exists(path):
+            raise RuntimeError("目录里没有 " + f)
+        text = io.open(path, encoding="utf-8-sig", errors="replace").read()
+        got = extract_names(text)
+        if not got:
+            raise RuntimeError(f + " 没解析出任何台标引用")
+        got_titles = extract_titles(text)
+        print("  %s -> %d 个台标引用 | %d 个频道名 %s"
+              % (f, len(got), len(got_titles), sorted(got_titles)[:3]))
+        names |= got
+        titles |= got_titles
+    return names, titles
+
+
 def fetch_heb_keep(token):
     """拉三份列表重算 keep，返回（已引用台标名, 频道名）；任何一份不成即抛异常"""
     tree = gh_json(GH_API + "/git/trees/main", token)
@@ -202,6 +225,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=5)
+    ap.add_argument("--lists", default=None,
+                    help="本地三份 m3u 所在目录；给了就从这里读，不再调 GitHub API")
     args = ap.parse_args()
 
     keep = load_keep()
@@ -209,9 +234,12 @@ def main():
     data = load_list()
     table = {norm(k): k for k in data}
     token = (os.environ.get("HEB_TOKEN") or "").strip()
-    if token:
+    if args.lists or token:
         try:
-            fresh_names, fresh_titles = fetch_heb_keep(token)
+            if args.lists:
+                fresh_names, fresh_titles = read_lists_dir(args.lists)
+            else:
+                fresh_names, fresh_titles = fetch_heb_keep(token)
             cand = {t for t in fresh_titles if norm(t) in table}
             keys = fresh_names | cand
             write_keep(keys)

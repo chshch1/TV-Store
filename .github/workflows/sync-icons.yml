@@ -2,7 +2,9 @@
 # 只补列表用到且本地缺的台标；已有同名一律保留，不覆盖，也从不删文件。
 # 脚本与清单都在 tvlogo/ 目录内。
 # 8:30 紧跟 Heb-Logo 07:30 那轮之后 → 次日 07:30 的列表就能带上新图。
-# 需在仓库 Secrets 配置 HEB_TOKEN（对 Heb-Logo 仅 Contents: Read）；未配则沿用旧 keep.txt。
+# 2026-12-14 三份列表不再进 Heb-Logo 仓库，改为读它的 Actions artifact（名称 lists）；
+#            HEB_TOKEN 因此需要 Contents: Read + Actions: Read。
+# 需在仓库 Secrets 配置 HEB_TOKEN（对 Heb-Logo：Contents: Read + Actions: Read）；未配则沿用旧 keep.txt。
 # 提交后对 tvlogo/ 做一次目录级 purge（新 PNG 不再被 CDN 缓存成 404）。
 # 运行摘要只打在本步日志里，不落盘。
 # 2026-12-08：sync_icons.py 与 keep.txt 移入 tvlogo/；定时由 02:00 改为 08:30（每天一轮）。
@@ -31,12 +33,35 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+      - name: 取三份列表（Heb-Logo artifact）
+        env:
+          HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/lists"
+          aid=$(curl -sS -H "Authorization: Bearer ${HEB_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/chshch1/Heb-Logo/actions/artifacts?name=lists&per_page=5" \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);a=[x for x in d.get('artifacts',[]) if not x.get('expired')];a.sort(key=lambda x:x['created_at'],reverse=True);print(a[0]['id'] if a else '')")
+          if [ -z "$aid" ]; then
+            echo "::error::没找到 Heb-Logo 的 lists artifact（列表已不入库，只能走 artifact）"
+            exit 1
+          fi
+          echo "artifact #$aid"
+          loc=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer ${HEB_TOKEN}" \
+            "https://api.github.com/repos/chshch1/Heb-Logo/actions/artifacts/${aid}/zip")
+          if [ -z "$loc" ]; then
+            echo "::error::拿不到下载地址，多半是 HEB_TOKEN 缺 Actions: Read 权限"
+            exit 1
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/lists.zip" "$loc"
+          unzip -o -q "$RUNNER_TEMP/lists.zip" -d "$RUNNER_TEMP/lists"
+          ls -l "$RUNNER_TEMP/lists"
       - name: Sync missing icons
         env:
           HEB_TOKEN: ${{ secrets.HEB_TOKEN }}
         run: |
           set +e
-          python3 tvlogo/sync_icons.py
+          python3 tvlogo/sync_icons.py --lists "$RUNNER_TEMP/lists"
           rc=$?
           set -e
           echo "sync_icons.py exit=$rc"
