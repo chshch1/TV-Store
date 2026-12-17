@@ -166,7 +166,7 @@ jobs:
       - name: 上传 APK
         uses: actions/upload-artifact@v7
         with:
-          name: TVStore-apk
+          name: TVStore-release-apk
           path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -185,7 +185,7 @@ jobs:
       - name: 下载构建产物
         uses: actions/download-artifact@v8
         with:
-          name: TVStore-apk
+          name: TVStore-release-apk
           path: dist
 
       - name: 列出待发布文件
@@ -199,6 +199,7 @@ jobs:
         run: |
           gh --version
           TAG="$GITHUB_REF_NAME"
+          VERSION="${TAG#v}"
           # 幂等：网页上先手动建了 Release，这里只补附件；没建过就新建一个
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "Release $TAG 已存在，补传 APK"
@@ -206,7 +207,7 @@ jobs:
           else
             echo "Release $TAG 不存在，创建并上传 APK"
             gh release create "$TAG" dist/*.apk \
-              --title "软件更新 $TAG" \
+              --title "软件商店v${VERSION}" \
               --generate-notes
           fi
           echo "完成：https://github.com/$GH_REPO/releases/tag/$TAG"
