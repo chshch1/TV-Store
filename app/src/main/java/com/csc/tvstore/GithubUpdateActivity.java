@@ -378,7 +378,7 @@ public class GithubUpdateActivity extends Activity {
         }
     }
 
-    /** 可更新排最前，其次失败、未安装、最后已最新。 */
+    /** 可更新排最前，其次已最新、检测中、未安装，最后检测失败。 */
     private void sortRows() {
         Collections.sort(rows, (a, b) -> rank(a) - rank(b));
     }
@@ -387,12 +387,16 @@ public class GithubUpdateActivity extends Activity {
         switch (row.kind()) {
             case Row.KIND_UPDATE:
                 return 0;
-            case Row.KIND_ERROR:
+            case Row.KIND_CURRENT:
                 return 1;
-            case Row.KIND_NOT_INSTALLED:
+            case Row.KIND_WAIT:
                 return 2;
-            default:
+            case Row.KIND_NOT_INSTALLED:
                 return 3;
+            case Row.KIND_ERROR:
+                return 4;
+            default:
+                return 5;
         }
     }
 
