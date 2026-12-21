@@ -332,7 +332,7 @@ public class MainActivity extends Activity {
         for (RemoteEntry entry : currentEntries) {
             rows.add(toRow(entry));
         }
-        // 状态分区排序：目录始终在前；APK 行按 可升级 → 未安装 → 已安装 排列；
+        // 状态分区排序：目录始终在前；APK 行按 可升级 → 已安装 → 未安装 排列；
         // 非 APK 文件保持原有相对顺序。List.sort 稳定，同分区内不打乱原次序。
         Collections.sort(rows, (a, b) -> {
             if (a.directory != b.directory) {
@@ -383,15 +383,15 @@ public class MainActivity extends Activity {
         String badgeText = null;
         int badgeColor = 0;
         boolean badgeLarge = false;
-        // 状态分区：0 可升级（有更新）→ 最前；1 未安装 → 中间；2 已安装 → 最后
+        // 状态分区：0 可升级（有更新）→ 最前；1 已安装 → 中间；2 未安装 → 最后
         int statusRank;
         if (badge == null) {
             // 应用索引尚未就绪，暂归已安装侧；索引就绪后 renderRows 会按真实状态重排
-            statusRank = 2;
+            statusRank = 1;
         } else if (badge.app == null) {
             badgeText = getString(R.string.badge_not_installed);
             badgeColor = COLOR_BADGE_INFO;
-            statusRank = 1;
+            statusRank = 2;
         } else if (badge.color == COLOR_BADGE_UPGRADE) {
             badgeText = getString(R.string.badge_short_upgrade);
             badgeColor = COLOR_BADGE_UPGRADE;
@@ -400,7 +400,7 @@ public class MainActivity extends Activity {
         } else {
             badgeText = getString(R.string.badge_short_installed);
             badgeColor = COLOR_BADGE_OK;
-            statusRank = 2;
+            statusRank = 1;
         }
         boolean downloaded = downloadedKeys.contains(ApkFileNames.normalize(displayName));
         RowItem row = new RowItem(displayName, meta, false, entry,
