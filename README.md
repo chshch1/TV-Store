@@ -42,7 +42,6 @@
 ### 应用安装与更新
 
 - **GitHub Release 批量检测**：拉取仓库最新 Release，按包名与本机已装应用比对版本号，标注「可更新」。
-- **本地 APK 扫描**：扫描设备存储里的 APK，读取包名、版本、图标，直接安装。
 - **WebDAV 仓库**：支持 PROPFIND 列目录、MKCOL 建目录、PUT 上传、GET 下载、DELETE 删除。
 
 ---
@@ -66,7 +65,7 @@ TV-Store/
 | :--- | :--- |
 | 语言 | Java 8 |
 | 网络 | OkHttp 3.12.13（GitHub API、WebDAV、APK 下载） |
-| 本地存储 | SharedPreferences（已装应用、收藏 / 记录） |
+| 本地存储 | SharedPreferences（服务器配置、主题、GitHub 通道/Token、应用名记忆表）；已装应用每次现扫，不持久化 |
 | UI | 原生 `Activity` + `GridView` / `BaseAdapter`，遥控器方向键控制焦点 |
 | 平台 | minSdk 23 / targetSdk 28，Android TV 与电视盒子 |
 | 签名 | `keystore/tvwebdavbox.jks`，SHA-256 `3b150796f595b5aa2471b7e5d78e26adb7d07de38e4bcdf6cddb42a9686dd6f5` |
