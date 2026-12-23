@@ -102,6 +102,7 @@ public final class PreferenceStore {
         prefs(c).edit().putString(KEY_GH_CHANNEL, channel == null ? "" : channel).apply();
     }
 
+
     public static String getGitHubToken(Context c) {
         return prefs(c).getString(KEY_GH_TOKEN, "");
     }

@@ -161,7 +161,43 @@ public final class GitHubSourceStore {
         return slash > 0 && slash + 1 < repo.length() ? repo.substring(slash + 1) : "";
     }
 
-    public static String webUrl(String repo) {
-        return "https://github.com/" + (repo == null ? "" : repo);
+    public static String webUrl(String source) {
+        if (isNetDisk(source)) {
+            return NetDiskReleaseFetcher.parse(source).url;
+        }
+        return "https://github.com/" + (source == null ? "" : source);
+    }
+
+    /** 来源是不是网盘分享链接（而不是 owner/repo）。 */
+    public static boolean isNetDisk(String source) {
+        return NetDiskReleaseFetcher.isNetDisk(source);
+    }
+
+    /** 列表里显示的来源短名：owner/repo，或「蓝奏云分享」。 */
+    public static String labelOf(String source) {
+        if (TextUtils.isEmpty(source)) {
+            return "";
+        }
+        return isNetDisk(source) ? NetDiskReleaseFetcher.kindName(source) + "分享" : source;
+    }
+
+    /**
+     * 来源归一：GitHub 地址 → owner/repo；网盘分享链接原样保留（去掉空格）。
+     * 支持一条来源直接指向某个包：链接#提取码|文件名。
+     *
+     * @return 归一结果；两种格式都不合法时返回 null
+     */
+    public static String normalizeSource(String input) {
+        if (input == null) {
+            return null;
+        }
+        String raw = input.trim();
+        if (raw.isEmpty()) {
+            return null;
+        }
+        if (NetDiskReleaseFetcher.isNetDisk(raw)) {
+            return raw.replace(" ", "");
+        }
+        return normalizeRepo(raw);
     }
 }

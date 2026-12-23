@@ -54,6 +54,19 @@
             android:theme="@style/AppTheme" />
 
         <activity
+            android:name=".LanzouWebActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme" />
+
+        <activity
+            android:name=".NetDiskCompareActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme" />
+
+        <activity
             android:name=".AppListActivity"
             android:exported="false"
             android:screenOrientation="landscape"

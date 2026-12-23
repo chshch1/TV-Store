@@ -37,6 +37,14 @@
 
 ---
 
+## 🆕 v0.2.0 更新要点
+
+- **蓝奏云分享作为更新来源**：来源框除了 `owner/repo`，还能填蓝奏分享链接 `https://xxx.lanzou*.com/xxxx#提取码`，后面用 `|文件名` 指定要比对的 APK。检测、角标、排序与 GitHub 来源完全同一套。
+- **直链解析**：解 `acw_sc__v2` 挑战拿 Cookie → 文件页 `iframe /fn?` → `ajaxfiles.php` 取 302 → **最后一跳不跟随重定向**，`Location` 即真直链；12-22 蓝奏改版后走新的 `ajaxfolder.php`（密码 + 列表一次返回）。
+- **点行直接下载**：网盘行按确认键不再弹菜单，直接解析直链并下载；分享里多个 APK 判断不了时才弹选包框，选完写回来源并刷新检测。下载完先读包内真实版本再确认安装。
+- **失败可自证**：失败框底部附「——取直链过程——」最近几跳日志，另有「网页验证下载」兜底。
+- 中继与飞飞盘来源**已下线**（蓝奏 302 直链稳定后不再需要中转节点）。
+
 ## ✨ 功能
 
 ### 应用安装与更新
@@ -45,6 +53,38 @@
 - **WebDAV 仓库**：支持 PROPFIND 列目录、MKCOL 建目录、PUT 上传、GET 下载、DELETE 删除。
 
 ---
+
+### GitHub 页直接加网盘来源（v0.3.0 新增）
+
+「GitHub 更新」页的“添加来源”现在两种来源都收，**检测、角标、排序、比较方式完全同一套**：
+
+| 来源写法 | 例子 |
+| --- | --- |
+| GitHub 仓库 | `chshch1/TV-Store` 或整条 `https://github.com/chshch1/TV-Store/releases` |
+| 蓝奏云分享 | `https://wfy.lanzout.com/b0izqfjwb#123456`（`#` 后是提取码） |
+| 蓝奏云指定包 | `https://wfy.lanzout.com/b0izqfjwb#123456\|Ku9-release_v7_flow_sign.apk` |
+
+实现要点：
+
+- `NetDiskReleaseFetcher`：一条来源 → 一个包的远程版本。分享里多 APK 时优先**按包名匹配**（逐个直链 + Range 预读包名/版本，每次约 200 KB），匹配不到再退回“只有一个 APK 就用它”，仍不行就报错要求带 `|文件名`。
+- `GitHubSourceStore.normalizeSource()`：GitHub 地址归一成 `owner/repo`，网盘链接原样保留，两种都非法才报错。
+- `GithubUpdateActivity`：检测分支按来源类型走 `GitHubClient.fetchLatest()` 或 `NetDiskReleaseFetcher.fetch()`，之后统一用 `VersionComparator.compare(本机, 远程)` 出「可升级 / 已最新」；列表副标题显示「蓝奏云分享」。
+- 网盘行**点一下就直接下载**（不再弹操作菜单）：没直链时先解析、拿到就开下；分享里多个包无法判断时才退回选包框。下载只用 `RemoteApk`（不走 GitHub 镜像前缀，否则会毁掉网盘直链），下完先 `probeFile` 读出包内真实版本再确认安装；蓝奏令牌有时效，失败会自动重解析一次。
+
+### 网盘版本对比（v0.2.0 新增）
+
+菜单键 →「网盘对比」，把网盘分享里的 APK 与本机已装版本对着看，远程更高才提示升级，并能直接下载安装。
+
+| 来源 | 分享 | 目标文件 |
+| --- | --- | --- |
+| 蓝奏云 | `wfy.lanzout.com/b0izqfjwb`（密码 123456） | `Ku9-release_v7_flow_sign.apk` |
+
+实现要点：
+
+- `ApkVersionProbe` 用 HTTP Range 只读 APK 尾部的 EOCD → 中央目录 → `AndroidManifest.xml`（AXML），解析包名 / versionName / versionCode，全程不下载整包，实测 4 次请求、约 140–220 KB。
+- `LanzouClient`：文件夹分享页先解 `acw_sc__v2` 挑战拿 Cookie，再从页面 `$.ajax({data:{...}})` 抠出 `fid/uid/puid/t/k`，POST `filemoreajax.php`（必须带 `pg=1`）列文件；直链走新版 `iframe → /ajaxfiles.php` 与旧版 `isngis → /ajaxm.php` 两套流程，密码错时带 `p=` 重试一次。
+- `RemoteApk`：封装「可 Range 的远程 APK」，支持探测版本、整包下载（带进度与取消），并对返回 `text/html` 的风控页给出明确报错。
+- 判定规则：远程 versionCode > 本机 → 可升级；相等 → 已最新；更小 → 本机更高；本机未装 → 未安装；版本读不到（如蓝奏直链被机房 IP 风控）→ 版本未知，同时显示分享目录名里的版本兜底。
 
 ## 🏗️ 目录结构
 

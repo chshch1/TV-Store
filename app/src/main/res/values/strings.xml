@@ -187,6 +187,8 @@
     <string name="gh_status_newer">本机 v%1$s · 最新 v%2$s · 可升级</string>
     <string name="gh_status_local_newer">本机 v%1$s · 最新 v%2$s · 本机更高</string>
     <string name="gh_badge_update">可升级</string>
+    <string name="gh_badge_pick">待选择</string>
+    <string name="gh_status_summary_pick">共 %1$d 个来源 · %2$d 个可升级 · %3$d 个待选包 · %4$d 个失败</string>
     <string name="gh_badge_same">已安装</string>
     <string name="gh_badge_old">旧版本</string>
     <string name="gh_badge_new">未安装</string>
@@ -203,7 +205,7 @@
     <string name="gh_download_failed">下载失败：%1$s</string>
     <string name="gh_download_cancelled">已取消下载</string>
     <string name="gh_later">稍后</string>
-    <string name="gh_channel_line">下载通道：%1$s</string>
+    <string name="gh_channel_line">GitHub 通道：%1$s</string>
     <string name="gh_channel_auto">自动（直连优先，失败走镜像）</string>
     <string name="gh_channel_direct">直连 github.com</string>
     <string name="gh_channel_mirror">镜像 %1$s</string>
@@ -216,6 +218,7 @@
     <string name="gh_empty_no_source">还没有添加 GitHub 来源。点「添加」把已安装的应用和它的 GitHub 仓库对应起来，就能批量检测更新。</string>
     <!-- 副标题行（同时是刷新入口）：空来源时只给一句短的，别再跟中间空提示重复 -->
     <string name="gh_status_no_source">未添加来源 · 按确认键刷新</string>
+    <string name="gh_status_progress">正在检测版本 %1$d/%2$d…</string>
     <string name="gh_status_summary">共 %1$d 个来源 · %2$d 个可升级 · %3$d 个失败</string>
     <string name="gh_status_summary_ok">共 %1$d 个来源 · 全部已是最新</string>
     <string name="gh_badge_checking">检测中…</string>
@@ -223,14 +226,37 @@
     <string name="gh_row_meta_source">本机 v%1$s · 云端 %2$s · %3$s</string>
     <string name="gh_row_meta_not_installed">未安装 · 云端 %1$s · %2$s</string>
     <string name="gh_row_meta_waiting">本机 v%1$s · 等待检测 · %2$s</string>
+    <string name="gh_row_meta_error">本机 v%1$s · %2$s</string>
     <string name="gh_src_dialog_title">选择要关联的应用</string>
-    <string name="gh_src_input_title">填写 GitHub 仓库</string>
-    <string name="gh_src_input_hint">owner/repo 或 https://github.com/owner/repo</string>
-    <string name="gh_src_input_invalid">地址不是有效的 GitHub 仓库（应为 owner/repo）</string>
+    <string name="gh_src_input_title">填写来源</string>
+    <string name="gh_src_input_hint">GitHub：owner/repo\n网盘：分享链接（可加 #提取码，或 |文件名）</string>
+    <string name="gh_src_input_invalid">地址无效：GitHub 应为 owner/repo，网盘只支持蓝奏云分享链接</string>
+    <string name="gh_src_input_desc">支持两种来源：GitHub 仓库（owner/repo），或蓝奏云分享链接。网盘链接后面用 #提取码 补密码、用 |文件名 指定要对比的 APK。</string>
+    <string name="nd_open_web">浏览器打开</string>
+    <string name="nd_open_web_verify">网页验证下载</string>
+    <string name="nd_web_cancelled">已取消网页验证</string>
+    <string name="nd_web_got_link">已抓到真实下载地址，开始下载…</string>
+    <string name="nd_diag">诊断</string>
+    <string name="nd_diag_title">取直链诊断结果</string>
+    <string name="nd_diag_running">正在诊断…</string>
+    <string name="nd_resolving">正在解析直链：%1$s…</string>
+    <string name="nd_offer_failed_title">%1$s：取直链失败</string>
+    <string name="nd_retry">重试</string>
+    <string name="gh_meta_none">—</string>
+    <string name="gh_netdisk_no_version">这个包的远程版本没取到，先重新检测一次</string>
+    <string name="gh_netdisk_listing">正在读取分享里的 APK 列表…</string>
+    <string name="gh_netdisk_no_apk">分享里没有 APK 文件</string>
+    <string name="gh_netdisk_pick_title">%1$s：选择要对比的 APK</string>
+    <string name="gh_netdisk_picked">已指定：%1$s</string>
+    <string name="gh_netdisk_picked_refresh">已指定：%1$s · 正在刷新</string>
+    <string name="gh_netdisk_link_title">下载直链（直连，有时效）</string>
+    <string name="gh_netdisk_downloading">正在直连下载 %1$s</string>
+    <string name="gh_netdisk_install_title">安装确认</string>
+    <string name="gh_netdisk_install_confirm">%1$s\n包内版本：%2$s\n本机版本：%3$s</string>
     <string name="gh_src_saved">已添加来源：%1$s</string>
     <string name="gh_src_removed">已删除来源：%1$s</string>
     <string name="gh_src_menu_title">%1$s 的来源</string>
-    <string name="gh_src_menu_change">修改仓库地址</string>
+    <string name="gh_src_menu_change">修改来源地址</string>
     <string name="gh_src_menu_remove">删除该来源</string>
     <string name="gh_src_menu_detail">查看版本与更新日志</string>
     <string name="gh_channel_probe">正在测速各通道…</string>
@@ -238,4 +264,40 @@
     <string name="gh_token_title">GitHub Token（可选）</string>
     <string name="gh_token_hint">留空不使用。填了可以把接口限额从每小时 60 次提到 5000 次</string>
     <string name="gh_check_failed">检测失败</string>
+
+    <!-- 网盘版本对比（蓝奏云） -->
+    <string name="action_netdisk">网盘对比</string>
+    <string name="netdisk_title">网盘版本对比</string>
+    <string name="nd_status_checking">正在解析网盘并读取远程版本…</string>
+    <string name="nd_status_summary">共 %1$d 项 · %2$d 项可升级 · %3$d 项失败</string>
+    <string name="nd_status_idle">按确认键重新解析网盘的最新版本</string>
+    <string name="nd_status_ok">共 %1$d 项 · 都是最新</string>
+    <string name="nd_badge_update">可升级</string>
+    <string name="nd_badge_same">已最新</string>
+    <string name="nd_badge_local_newer">本机更高</string>
+    <string name="nd_badge_not_installed">未安装</string>
+    <string name="nd_badge_blocked">版本未知</string>
+    <string name="nd_badge_failed">解析失败</string>
+    <string name="nd_badge_checking">检测中…</string>
+    <string name="nd_menu_download">下载并安装</string>
+    <string name="nd_menu_link">查看下载直链</string>
+    <string name="nd_menu_check">重新检测</string>
+    <string name="nd_link_title">%1$s 下载直链</string>
+    <string name="nd_link_missing">还没取到直链</string>
+    <string name="nd_link_hint">把这个地址放到浏览器或下载器里也能下载；电视上直接选「下载并安装」更快。</string>
+    <string name="nd_blocked_hint">直链没取到。可以先用手机在分享页里转存，再回到电视上重试；或把分享链接直接发给我看。</string>
+    <string name="nd_download_start">正在下载 %1$s</string>
+    <string name="nd_download_progress">%1$d%% · %2$s / %3$s</string>
+    <string name="nd_download_cancelled">已取消下载</string>
+    <string name="nd_download_failed">下载失败：%1$s</string>
+    <string name="nd_install_title">下载完成</string>
+    <string name="nd_install_confirm">文件：%1$s
+包内版本：%2$s
+本机版本：%3$s
+
+是否现在安装？</string>
+    <string name="nd_install">安装</string>
+    <string name="nd_empty">没有可对比的来源</string>
+    <string name="nd_hint">确认键：操作 · 菜单键：菜单 · 长按确认键：看直链</string>
+
 </resources>

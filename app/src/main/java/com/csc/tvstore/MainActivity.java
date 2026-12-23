@@ -332,7 +332,7 @@ public class MainActivity extends Activity {
         for (RemoteEntry entry : currentEntries) {
             rows.add(toRow(entry));
         }
-        // 状态分区排序：目录始终在前；APK 行按 可升级 → 已安装 → 未安装 排列；
+        // 状态分区排序：目录始终在前；APK 行按 可升级 → 未安装 → 已安装 排列；
         // 非 APK 文件保持原有相对顺序。List.sort 稳定，同分区内不打乱原次序。
         Collections.sort(rows, (a, b) -> {
             if (a.directory != b.directory) {
@@ -345,8 +345,8 @@ public class MainActivity extends Activity {
             if (!aApk || !bApk) {
                 return 0;
             }
-            int ra = a.statusRank < 0 ? 2 : a.statusRank;
-            int rb = b.statusRank < 0 ? 2 : b.statusRank;
+            int ra = a.statusRank < 0 ? 1 : a.statusRank;
+            int rb = b.statusRank < 0 ? 1 : b.statusRank;
             return Integer.compare(ra, rb);
         });
         adapter.submit(rows);
@@ -1456,12 +1456,15 @@ public class MainActivity extends Activity {
                 .setTitle(R.string.title_main)
                 .setItems(new CharSequence[]{
                                 getString(R.string.app_new_folder),
-                                getString(R.string.action_delete_local)},
+                                getString(R.string.action_delete_local),
+                                getString(R.string.action_netdisk)},
                         (dialog, which) -> {
                             if (which == 0) {
                                 promptNewFolder();
-                            } else {
+                            } else if (which == 1) {
                                 confirmDeleteLocalDownloads();
+                            } else {
+                                startActivity(new Intent(this, NetDiskCompareActivity.class));
                             }
                         })
                 .show();
