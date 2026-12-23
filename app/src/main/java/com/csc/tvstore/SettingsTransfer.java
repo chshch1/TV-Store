@@ -74,7 +74,9 @@ public final class SettingsTransfer {
                 Iterator<String> keys = sources.keys();
                 while (keys.hasNext()) {
                     String pkg = keys.next();
-                    String repo = GitHubSourceStore.normalizeRepo(sources.optString(pkg, ""));
+                    // 必须用 normalizeSource：它先判网盘链接原样保留，
+                    // 用 normalizeRepo 会把蓝奏分享（含 #提取码、|文件名）判成非法而丢弃
+                    String repo = GitHubSourceStore.normalizeSource(sources.optString(pkg, ""));
                     if (repo != null) {
                         map.put(pkg, repo);
                     }
