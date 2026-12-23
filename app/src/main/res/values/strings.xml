@@ -251,8 +251,6 @@
     <string name="gh_netdisk_picked_refresh">已指定：%1$s · 正在刷新</string>
     <string name="gh_netdisk_link_title">下载直链（直连，有时效）</string>
     <string name="gh_netdisk_downloading">正在直连下载 %1$s</string>
-    <string name="gh_netdisk_install_title">安装确认</string>
-    <string name="gh_netdisk_install_confirm">%1$s\n包内版本：%2$s\n本机版本：%3$s</string>
     <string name="gh_src_saved">已添加来源：%1$s</string>
     <string name="gh_src_removed">已删除来源：%1$s</string>
     <string name="gh_src_menu_title">%1$s 的来源</string>
@@ -290,13 +288,6 @@
     <string name="nd_download_progress">%1$d%% · %2$s / %3$s</string>
     <string name="nd_download_cancelled">已取消下载</string>
     <string name="nd_download_failed">下载失败：%1$s</string>
-    <string name="nd_install_title">下载完成</string>
-    <string name="nd_install_confirm">文件：%1$s
-包内版本：%2$s
-本机版本：%3$s
-
-是否现在安装？</string>
-    <string name="nd_install">安装</string>
     <string name="nd_empty">没有可对比的来源</string>
     <string name="nd_hint">确认键：操作 · 菜单键：菜单 · 长按确认键：看直链</string>
 

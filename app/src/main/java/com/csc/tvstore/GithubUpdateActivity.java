@@ -780,7 +780,6 @@ public class GithubUpdateActivity extends Activity {
                 }
             }
             final String failed = error;
-            final String usedLink = link;
             UiUtils.runOnUi(this, ui, () -> {
                 progress.dismiss();
                 downloadingRow = "";
@@ -793,28 +792,10 @@ public class GithubUpdateActivity extends Activity {
                     toast(getString(R.string.gh_download_failed, failed));
                     return;
                 }
-                String inside = "";
-                try {
-                    ApkVersionProbe.Info info = RemoteApk.probeFile(dest);
-                    inside = "v" + info.versionName + " (" + info.versionCode + ")";
-                } catch (Exception ignored) {
-                    inside = "包内版本未知";
-                }
-                AlertDialog confirm = new AlertDialog.Builder(this)
-                        .setTitle(getString(R.string.gh_netdisk_install_title))
-                        .setMessage(getString(R.string.gh_netdisk_install_confirm, dest.getName(),
-                                inside, "v" + (TextUtils.isEmpty(row.localVersion) ? "?" : row.localVersion)))
-                        .setPositiveButton(R.string.nd_install, (d, w) -> {
-                            if (!ApkInstaller.install(this, dest)) {
-                                toast(getString(R.string.install_no_handler, dest.getAbsolutePath()));
-                            }
-                        })
-                        .setNegativeButton(R.string.cancel, null)
-                        .create();
-                RoundDialog.apply(confirm);
-                confirm.show();
-                if (TextUtils.isEmpty(usedLink)) {
-                    return;
+                // 下载完直接安装，不再弹「安装确认」：版本在检测阶段已经比过，
+                // 这里再让用户确认一次纯属多点一次遥控器
+                if (!ApkInstaller.install(this, dest)) {
+                    toast(getString(R.string.install_no_handler, dest.getAbsolutePath()));
                 }
             });
         }, "gh-netdisk-download").start();

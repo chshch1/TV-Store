@@ -667,31 +667,11 @@ public class NetDiskCompareActivity extends Activity {
         }
     }
 
-    /** 下载完成后先读一遍包里的真实版本，再把“远程 / 本机”摆出来让用户确认。 */
+    /** 下载完直接安装：不再弹版本对比确认框。 */
     private void installAfterDownload(final File apk, final Row row) {
-        String localDesc = row.installed
-                ? "v" + (TextUtils.isEmpty(row.localVersion) ? "?" : row.localVersion)
-                + (row.localCode > 0 ? " (" + row.localCode + ")" : "")
-                : "未安装";
-        String remoteDesc = "包内版本未知";
-        try {
-            ApkVersionProbe.Info info = RemoteApk.probeFile(apk);
-            remoteDesc = "v" + info.versionName + " (" + info.versionCode + ")";
-        } catch (Exception ignored) {
-            // 读不出来也照样允许安装
+        if (!ApkInstaller.install(this, apk)) {
+            toast(getString(R.string.install_no_handler, apk.getAbsolutePath()));
         }
-        AlertDialog alert = new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.nd_install_title))
-                .setMessage(getString(R.string.nd_install_confirm, apk.getName(), remoteDesc, localDesc))
-                .setPositiveButton(R.string.nd_install, (dialog, which) -> {
-                    if (!ApkInstaller.install(this, apk)) {
-                        toast(getString(R.string.install_no_handler, apk.getAbsolutePath()));
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .create();
-        RoundDialog.apply(alert);
-        alert.show();
     }
 
     private File downloadDest(Row row) {
