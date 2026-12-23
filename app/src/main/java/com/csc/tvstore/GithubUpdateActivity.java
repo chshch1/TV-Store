@@ -212,8 +212,33 @@ public class GithubUpdateActivity extends Activity {
         }
     }
 
+    /**
+     * 早期版本的包名是 com.example.tvwebdavbox，改成 com.csc.tvstore 后，
+     * 来源表里仍留着旧包名做键，本机永远匹配不到 → 自己那行被标「未安装」。
+     * 这里把旧键迁移成当前包名。
+     */
+    private void migrateLegacyPackage() {
+        final String legacy = "com.example.tvwebdavbox";
+        final String self = getPackageName();
+        if (legacy.equals(self)) {
+            return;
+        }
+        Map<String, String> sources = GitHubSourceStore.all(this);
+        String repo = sources.get(legacy);
+        if (TextUtils.isEmpty(repo)) {
+            return;
+        }
+        try {
+            GitHubSourceStore.put(this, self, repo);
+            GitHubSourceStore.remove(this, legacy);
+        } catch (Exception ignored) {
+            // 迁移失败不影响本次显示，下次进页面再试
+        }
+    }
+
     /** 先读出已装应用（几百条要几秒），再按来源表铺行，最后自动跑一次批量检测。 */
     private void loadInstalledThenCheck() {
+        migrateLegacyPackage();
         final Map<String, String> sources = GitHubSourceStore.all(this);
         if (sources.isEmpty()) {
             renderEmpty();

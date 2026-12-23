@@ -83,8 +83,8 @@ android {
         minSdk 23
         targetSdk 28
         // 版本号规则：major*1000000 + minor*1000 + patch，与 CI（tag 派生）完全一致
-        versionCode 2000
-        versionName '0.2.0'
+        versionCode 2001
+        versionName '0.2.1'
 
         // 把默认 WebDAV 配置编译进 APK
         buildConfigField "String", "DAV_URL", "\"${javaEscape(davUrl)}\""
