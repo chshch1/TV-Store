@@ -18,8 +18,6 @@ public final class TopBar {
     public static final int APPS = 2;
     public static final int UPLOAD = 3;
     public static final int SETTINGS = 4;
-    /** 网盘版本对比页：顶栏没有对应按钮，传它表示五个按钮都不高亮 */
-    public static final int NETDISK = 5;
 
     /** 兜底色，仅在主题属性读取失败时使用（正常走 ?attr/colorTextPrimary / colorTextSecondary）。 */
     private static final int FALLBACK_PRIMARY = 0xFFECEFF4;
@@ -40,8 +38,6 @@ public final class TopBar {
                 titleRes = R.string.settings_title;
             } else if (current == UPDATE) {
                 titleRes = R.string.github_update_title;
-            } else if (current == NETDISK) {
-                titleRes = R.string.netdisk_title;
             } else {
                 titleRes = R.string.title_picker;
             }

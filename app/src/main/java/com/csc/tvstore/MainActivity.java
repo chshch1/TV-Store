@@ -1286,14 +1286,6 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------ 新建目录
 
-    private void promptNewFolder() {
-        if (currentUrl == null) {
-            toast(getString(R.string.status_unconfigured));
-            return;
-        }
-        promptNewFolder(currentUrl);
-    }
-
     private void promptNewFolder(final String parentUrl) {
         final EditText input = new EditText(this);
         input.setHint(R.string.hint_folder_name);
@@ -1450,23 +1442,13 @@ public class MainActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
 
-    /** 云端主页菜单键/设置键菜单：新建子目录、清理本机已下载 APK。 */
+    /** 云端主页菜单键/设置键菜单：清理本机已下载 APK。 */
     private void showOptions() {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.title_main)
                 .setItems(new CharSequence[]{
-                                getString(R.string.app_new_folder),
-                                getString(R.string.action_delete_local),
-                                getString(R.string.action_netdisk)},
-                        (dialog, which) -> {
-                            if (which == 0) {
-                                promptNewFolder();
-                            } else if (which == 1) {
-                                confirmDeleteLocalDownloads();
-                            } else {
-                                startActivity(new Intent(this, NetDiskCompareActivity.class));
-                            }
-                        })
+                                getString(R.string.action_delete_local)},
+                        (dialog, which) -> confirmDeleteLocalDownloads())
                 .show();
     }
 
